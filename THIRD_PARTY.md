@@ -29,6 +29,10 @@ provenance distinguishes source revisions from license-check revisions.
 
 These are references, not vendored copies. Follow each author's installation
 instructions and license. No upstream version is pinned for installation here.
+When a user asks to install the catalog, the agent uses these links to fetch
+external skills from their authors under the
+[catalog installation procedure](docs/adopting-skills.md#install-from-the-catalog).
+This index identifies the source; current installation instructions stay upstream.
 
 | Tool | Author | Source / installation |
 | --- | --- | --- |

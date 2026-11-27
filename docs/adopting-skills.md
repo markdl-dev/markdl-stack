@@ -4,6 +4,59 @@ Start with the [catalog](../README.md#catalog). Pick the tool for the work in
 front of you. You can install one skill without installing the rest of this
 collection.
 
+## Install from the catalog
+
+This is the procedure for an agent handling "install the skills here", a whole
+catalog request, or a named skill such as Prototype. Downloading the repo makes
+the catalog available; installation begins when the user asks for it.
+
+1. Read README.md, AGENTS.md, and THIRD_PARTY.md. Resolve the requested selection
+   and each entry's distribution. A whole-catalog request covers both included
+   and external skills. A named subset includes only those skills and their required
+   companions. Retain evaluation labels in the installation summary.
+2. Determine the target agent from the request and current environment. Use the
+   user-level installation described in AGENTS.md unless the user requests a
+   project-local installation. Ask only when the target or scope cannot be
+   determined. Don't install packages for other agents merely because they are
+   present on the machine.
+3. Apply [Choose the version first](#choose-the-version-first). Preserve an
+   explicit choice. For an external-only entry such as Prototype, the catalog
+   already selects its upstream distribution; no adaptation choice is needed.
+4. Inspect existing destinations before making changes. Keep an existing
+   installation, and reuse a correct discovery link when possible. Report a
+   conflicting name, different source, or local edits before replacing anything.
+   Installing the catalog does not request an upgrade of existing skills.
+5. Briefly state the selected skills, sources, and destinations, then carry out
+   the requested installation using the distribution rules below. Read the
+   author's current instructions and use an available installer that supports
+   the target agent. Our docs link to those instructions instead of maintaining
+   copies of external installation commands.
+6. Verify the installed entry point, its local references and helpers, and the
+   target agent's discovery path. Report installed, already present, conflicted,
+   unavailable, or needs setup for every selected entry. Installation checks do
+   not invoke the skills or prove that their workflows ran successfully.
+
+| Distribution | What the agent does |
+| --- | --- |
+| Included shared skill | Install the complete directory from this checkout using the [included-skill procedure](#install-an-included-skill). |
+| Included agent-specific skill or plugin | Follow the package's guide for the target agent, preserving an existing installation. Don't install the other agent's implementation of the same tool. |
+| External skill | Follow the source link in THIRD_PARTY.md, read the author's current setup and skill instructions, and install the complete upstream skill and required companions. |
+| Built-in skill | Check whether the target agent provides it. Report it as available or unsupported; there is no separate download. |
+| Skill or tool needing a runtime, account, or project setup | Install its instructions only when upstream supports that separately. Check prerequisites and report remaining setup with the upstream guide. Separate runtimes, services, logins, and project initialization need their own request. |
+
+For Prototype, the source is
+[Matt Pocock's skill directory](https://github.com/mattpocock/skills/tree/main/skills/engineering/prototype).
+Read his current installation instructions and install that directory, including
+its SKILL.md, UI.md, LOGIC.md, and metadata. A link in our README does not place
+those files in this checkout. The same source-resolution rule applies to the
+other external entries.
+
+If an upstream source or installer is unavailable, report that entry and
+continue independent installations. Leave existing skills intact and avoid
+substituting a different author's similarly named skill. Public upstream sources
+normally need no account; report an access requirement rather than requesting
+credentials in chat.
+
 ## Choose the version first
 
 An **adapted skill** has its own directory here, with SKILL.md, PROVENANCE.md,

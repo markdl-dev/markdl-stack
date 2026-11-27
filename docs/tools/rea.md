@@ -9,8 +9,8 @@ reconstruction. I'm trying it to study references before building prototypes.
 ## Setup and use
 
 Follow REA's [installation guide](https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md).
-Its setup command, `npx rea-agents setup`, registers the MCP server and installs
-the matching skill and references. Installing only the skill provides instructions;
+Upstream setup registers the MCP server and installs the matching skill and
+references. Installing only the skill provides instructions;
 it does not install the server or analysis engines.
 
 For native binary decompilation, configure an engine such as

@@ -7,8 +7,13 @@ for the update rules.
 
 ## Unreleased
 
+## 0.2.0 - 2026-11-28
+
 ### Added
 
+- An agent-guided catalog installation procedure that resolves included and
+  external skills, follows author-maintained setup instructions, and verifies
+  complete skill directories and discovery paths.
 - REA: Reverse Engineer Anything in Fast prototypes and POCs, with upstream
   attribution and a guide covering REA's CLI/MCP setup and Ghidra for native
   analysis.
@@ -26,6 +31,12 @@ for the update rules.
 
 ### Changed
 
+- The README now gives users one installation request. Agents fetch external
+  skills such as Prototype from their authors, preserve existing installations,
+  and report conflicts or unmet prerequisites per entry.
+- Kept external installation commands upstream. Local guides retain source links,
+  usage examples, and dependency notes without duplicating installer recipes.
+- Collection version is 0.2.0. Plugin packages retain their own versions.
 - Named the Claude marketplace `markdl-stack` to match the public repository.
 - Made skill invocations explicit in workflow prose and split the shortcut story
   into shorter paragraphs, with `/ticket PROJ-123` emphasized as the new entry.

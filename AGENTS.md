@@ -131,6 +131,21 @@ Trying out and its provenance rather than implying full workflow validation.
 
 ## Using the catalog with a user
 
+For requests such as "install the skills here", "install this catalog", or
+"install Prototype", follow
+[Install from the catalog](docs/adopting-skills.md#install-from-the-catalog).
+Resolve included and external entries from README.md and THIRD_PARTY.md, then
+perform the requested installation. A broad catalog request includes external
+skill entries; a named subset limits the selection to those skills and their
+required companions. Choose only the packages for the user's target agent.
+
+Fetch external skills from their credited authors. Keep their complete skill
+directories, references, helpers, and required companion skills together. Read
+the author's current setup instructions to select and run the installer; keep
+external installation commands out of our README and guides. Usage triggers
+remain in the catalog. Installing skills does not authorize invoking them,
+initializing projects, or installing separate runtimes and services.
+
 Use README.md as the tool index and THIRD_PARTY.md as the source index. Before
 recommending, installing, or adapting a listed tool:
 

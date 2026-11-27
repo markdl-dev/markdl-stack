@@ -102,11 +102,9 @@ harnesses read the same source.
 
 Spec Kit's optional [bug extension](https://github.com/github/spec-kit/tree/main/extensions/bug)
 provides assess, fix, and test commands. It does not require a feature
-specification workflow first. Install it from the target project directory:
-
-```sh
-specify extension add bug
-```
+specification workflow first. Follow the extension's current upstream
+installation instructions for the target project. A request to install skills
+does not initialize Spec Kit or add project extensions automatically.
 
 Use one slug throughout so each stage reads the same bug's reports:
 

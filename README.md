@@ -6,7 +6,7 @@ I'm Mark DL. This is my working spellbook: skills I use in projects and a few
 I'm still trying. Install shared skills directly in compatible agents;
 harness-specific tools have separate packages.
 
-Collection version: [0.1.0](VERSION) · [Changelog](CHANGELOG.md).
+Collection version: [0.2.0](VERSION) · [Changelog](CHANGELOG.md).
 Plugins keep their own manifest versions.
 
 <img src="assets/catalog.svg" alt="Mark's mage beside five catalog groups: working on a feature, review and verification, fixing a bug, use as needed, and trying out." width="960" />
@@ -97,25 +97,29 @@ I'm still evaluating UI in my projects. Check its provenance for changes and lim
 
 ## Install what you need
 
-Choose a tool from the catalog, then follow the setup for its distribution:
+Ask your agent to read this README and [AGENTS.md](AGENTS.md), then say:
 
-- Included skills: [Adopt a skill](docs/adopting-skills.md#install-an-included-skill)
-  explains how to install the whole directory and preserve existing copies.
-  Codex-specific skills use the installation guide linked from their entry.
-- Plugins: open the package's README for its harness-specific installation.
-  See the [Claude plugin catalog](plugins/claude/README.md).
-- External tools and built-in skills: follow the linked author's or harness's
-  instructions. External catalog entries are installed from their sources.
+> Install the included skills from this checkout and the external catalog skills
+> from their authors for my current agent. Preserve my existing installations.
 
-Prerequisites, account settings, and tool-specific examples live in the linked
-guides. You can install one skill without installing the rest of the collection.
+The agent installs included skills from this checkout and external skills from
+their authors' distributions. For example, Prototype comes from Matt Pocock's
+repo, with its references. You don't need to look up an install command for
+each author. Name individual skills if you only want part of the catalog.
+
+The [installation procedure](docs/adopting-skills.md#install-from-the-catalog)
+covers source selection, agent-specific packages, existing installations, and
+verification. Built-in skills need no download. Tools that need a separate
+runtime, account, or project setup are reported with their upstream setup guide.
 
 ## Use this catalog with an agent
 
 Ask your agent to read this README and [AGENTS.md](AGENTS.md). It should check
 for our adaptation first, read its provenance, and explain the options before
 installing or adapting a tool. If you've already selected a version, that choice
-carries forward.
+carries forward. For installation requests, it follows the
+[catalog installation procedure](docs/adopting-skills.md#install-from-the-catalog)
+and runs the appropriate installer itself.
 
 You can copy this prompt and replace `<tool name>`:
 
