@@ -144,7 +144,10 @@ each [scenario fixture](../../tests/spec-kit-wrappers/scenarios/) is backed by
 the relevant instructions. These checks read instruction text; they do not prove
 agent behavior. For a behavioral check, give a fresh agent only the skills named
 in a scenario's `skills` list and its `situation`, then compare its proposed
-actions with the scenario's `expected` and `forbidden` lists.
+actions with the scenario's `expected` and `forbidden` lists. When a scenario
+spans phases, such as chunking, specification, and continuation, run each phase
+with its own fresh agent and pass along only the produced invocation and project
+artifacts, so persistence through files such as `spec.md` is actually tested.
 
 Run the target harness's skill validator on each of the three skill directories,
 then check the installed runtime with `specify version --features --json` and

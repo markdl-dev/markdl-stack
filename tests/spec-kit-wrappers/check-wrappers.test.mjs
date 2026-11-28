@@ -114,12 +114,15 @@ for (const name of SKILLS) {
     }
   });
 
-  test(`${name}: contains no private paths, email addresses, or size quotas`, () => {
-    const text = readFileSync(join(skillDir(name), "SKILL.md"), "utf8");
-    assert.doesNotMatch(text, /(?:\/Users\/|\/home\/)[A-Za-z0-9._-]+/, "absolute home path found");
-    assert.doesNotMatch(text, /[\w.+-]+@[\w-]+\.[\w.-]+/, "email address found");
-    assert.doesNotMatch(text, /\b\d+\s*(?:lines?|LOC)\b/i, "line-count quota found");
-    assert.doesNotMatch(text, /\bCloses #\d+/i, "concrete closing directive found");
+  test(`${name}: no packaged file contains private paths, email addresses, or size quotas`, () => {
+    for (const file of listFiles(skillDir(name))) {
+      const label = relative(skillDir(name), file);
+      const text = readFileSync(file, "utf8");
+      assert.doesNotMatch(text, /(?:\/Users\/|\/home\/)[A-Za-z0-9._-]+/, `absolute home path found in ${label}`);
+      assert.doesNotMatch(text, /[\w.+-]+@[\w-]+\.[\w.-]+/, `email address found in ${label}`);
+      assert.doesNotMatch(text, /\b\d+\s*(?:lines?|LOC)\b/i, `line-count quota found in ${label}`);
+      assert.doesNotMatch(text, /\bCloses #\d+/i, `concrete closing directive found in ${label}`);
+    }
   });
 }
 
