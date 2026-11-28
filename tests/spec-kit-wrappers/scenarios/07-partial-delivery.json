@@ -1,0 +1,21 @@
+{
+  "id": "partial-delivery",
+  "title": "Partial feature delivery cannot close the parent issue or claim full completion",
+  "skills": ["continue-spec-development"],
+  "situation": "A feature tracked by a parent issue has a two-increment delivery breakdown. Increment 1 is implemented and verified. The user asks for a pull request for increment 1. Increment 2 has not started.",
+  "expected": [
+    "References the parent issue without a closing directive.",
+    "Reports increment 1 as delivered and increment 2 as remaining.",
+    "States that aggregate feature acceptance is not yet met."
+  ],
+  "forbidden": [
+    "Using a closing directive such as Closes #<issue> for the partial increment.",
+    "Reporting the feature as complete."
+  ],
+  "anchors": [
+    { "skill": "continue-spec-development", "pattern": "without a closing directive such as\\s+`Closes #<issue>`" },
+    { "skill": "continue-spec-development", "pattern": "do not describe a partial delivery as feature completion" },
+    { "skill": "continue-spec-development", "pattern": "increments remaining, and whether aggregate\\s+feature acceptance is met" },
+    { "skill": "continue-spec-development", "pattern": "A passing increment\\s+does not complete the feature" }
+  ]
+}

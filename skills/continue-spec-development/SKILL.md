@@ -128,11 +128,37 @@ user needs them to choose scope or understand a blocker.
    consistency is unknown or artifacts changed materially; resolve blocking
    findings within authorized scope or report the required prerequisite action.
    An analysis run alone does not establish that its findings were resolved.
-5. Give native implement the authorized phase, user story, or exact task IDs,
+5. Before authorized implementation, confirm that the existing `plan.md` or
+   `tasks.md` records a proportional delivery breakdown. Feature scope and
+   delivery scope are separate: one specification can be delivered through one
+   or several pull requests or equivalent reviewable change sets.
+   - For small work, one line stating a single increment is sufficient.
+     Recording that line in `tasks.md` is part of authorized implementation;
+     do not stop to ask for it.
+   - For several increments, record for each one the exact requirement and task
+     IDs it covers, its dependencies and base, its reviewable scope, the tests
+     and independent acceptance check that prove it, and its rollback. Record
+     how the increments together reach aggregate feature completion.
+   - Every merged increment must work safely if later increments never land.
+     Land each required safety control, including negative and error paths,
+     authorization, validation, confirmation, and audit where specified, with
+     or before the effect it guards. Never split a safety contract to make an
+     increment smaller; keep a destructive or privileged effect absent or
+     disabled until its controls are merged.
+   - If a multi-increment breakdown is missing and planning or task updates are
+     within the authorized scope, add it to the existing artifact while
+     preserving its native structure. Otherwise report it as a prerequisite. Do not
+     retroactively split work that has already merged.
+   - Existing user and project policy takes precedence. If the breakdown
+     conflicts with a rule such as one pull request per specification, report
+     the conflict and do not execute the conflicting breakdown. Following the
+     rule remains an option. Request an amendment, and make it only when the
+     user explicitly authorizes it through the project's amendment process.
+6. Give native implement the authorized phase, user story, or exact task IDs,
    dependency constraints, and stopping condition before delegating any work.
    Its default is all tasks; a partial request overrides that default and must
    leave out-of-scope tasks untouched. Do not remove tasks to manufacture scope.
-6. Stop at the requested boundary after verification unless the user asked for a
+7. Stop at the requested boundary after verification unless the user asked for a
    broader autonomous run.
 
 ## 5. Use Adaptive Direct Delegation
@@ -191,6 +217,15 @@ subagents override this default.
    If it appends work, keep those tasks pending and repeat implementation only
    within authorized scope, then reconverge. Stop automatic cycles when the same
    gap remains without progress and report the unresolved evidence or blocker.
+8. Keep increment gates and feature acceptance distinct. Each increment needs
+   the project's full required CI and independent review on its exact change.
+   Feature acceptance needs every increment in the breakdown merged and the
+   specification's success criteria verified together. A passing increment
+   does not complete the feature.
+9. When the user asks for a pull request for a partial increment, reference the
+   parent feature or issue without a closing directive such as
+   `Closes #<issue>`. Close the parent only after aggregate feature acceptance
+   passes, and do not describe a partial delivery as feature completion.
 
 ## 7. Report The Result
 
@@ -200,6 +235,9 @@ Report:
 - files created or modified;
 - verification commands and pass/fail results;
 - acceptance criteria met or unmet;
+- delivery increment covered, increments remaining, and whether aggregate
+  feature acceptance is met;
+- policy conflicts found and any authorized amendment;
 - subagents used and their ownership;
 - artifact or implementation drift found;
 - native phase or workflow execution mode, relevant run state, and checklist,

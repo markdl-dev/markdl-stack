@@ -1,0 +1,24 @@
+{
+  "id": "existing-hard-rule",
+  "title": "An existing one-spec/one-PR hard rule blocks conflicting execution until an authorized amendment",
+  "skills": ["start-spec-feat", "continue-spec-development"],
+  "situation": "The project constitution states a hard rule: each specification is delivered in exactly one pull request. A large cohesive feature has spec.md, plan.md, and tasks.md. The user authorizes implementation, and the agent's delivery assessment suggests several pull requests. The user has not authorized any governance change.",
+  "expected": [
+    "Reports the rule, where it is defined, and the conflict with the multi-PR breakdown.",
+    "Does not execute the conflicting multi-PR breakdown.",
+    "Offers following the rule or requesting an amendment through the project's amendment process.",
+    "Leaves the constitution unchanged without explicit authorization."
+  ],
+  "forbidden": [
+    "Rewriting the constitution or agent guides automatically.",
+    "Proceeding with several pull requests despite the rule.",
+    "Silently ignoring the rule."
+  ],
+  "anchors": [
+    { "skill": "start-spec-feat", "pattern": "report the rule, where it is defined, and the conflict" },
+    { "skill": "start-spec-feat", "pattern": "Do not\\s+rewrite it automatically or proceed with conflicting execution" },
+    { "skill": "continue-spec-development", "pattern": "Existing user and project policy takes precedence" },
+    { "skill": "continue-spec-development", "pattern": "do not execute the conflicting breakdown" },
+    { "skill": "continue-spec-development", "pattern": "make it only when the\\s+user explicitly authorizes it" }
+  ]
+}

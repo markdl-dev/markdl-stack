@@ -39,6 +39,55 @@ Use [Review Loop](../../plugins/claude/review-loop/README.md) in Claude Code
 when the code is ready for review. Return to the roadmap for the next feature
 once its dependencies are satisfied.
 
+## Feature scope and delivery increments
+
+A specification describes one cohesive feature. A pull request is a delivery
+increment. The wrappers keep these decisions separate:
+
+- Chunk Plan for Spec Kit splits independently valuable outcomes into separate
+  features and gives each ready plan or roadmap slice a short, evidence-based
+  delivery note. It does not plan tasks or pull requests.
+- Start Spec Feature preserves existing governance. It reports conflicting hard
+  rules instead of rewriting them and uses the installed constitution workflow
+  only when governance setup is explicitly requested.
+- Continue Spec Development confirms a delivery breakdown in the feature's
+  existing `plan.md` or `tasks.md` before implementation.
+
+A small feature stays one specification and one pull request. Adding CSV export
+to an existing report needs only a note such as "Delivery: single increment."
+
+A large cohesive feature keeps one specification and can ship in several pull
+requests. A bulk record-deletion feature might use this breakdown:
+
+1. Read-only deletion preview with authorization and input validation
+   (FR-001 to FR-003; T001 to T008). Rollback: revert; no data changes.
+2. Deletion with confirmation, audit records, and error handling (FR-004 to
+   FR-007; T009 to T018; based on increment 1). Rollback: revert the increment;
+   records already deleted are not restored by the revert.
+
+Each increment must be safe if later ones never land. The deletion path ships
+together with its confirmation, authorization, and audit controls, never before
+them. Every pull request needs its own CI and review, and feature acceptance is
+a separate check after all increments merge. A partial pull request references
+the parent issue without a closing directive.
+
+Unrelated outcomes, such as billing exports and a notification preferences page,
+become separate specifications.
+
+### Existing project policy
+
+Project policy takes precedence. If a constitution or agent guide requires one
+pull request per specification, the wrappers report the conflict and keep the
+rule until the user authorizes an amendment through the project's own process.
+Amend a constitution with the installed constitution workflow. Agent guides
+such as `AGENTS.md` or `CLAUDE.md` should point to that policy rather than
+repeat it.
+
+A request to specify, set up, or check status does not authorize governance
+changes, implementation, commits, or publishing. These are wrapper instruction
+changes: native Spec Kit commands, templates, and feature selection are
+unchanged, and no orchestration service is added.
+
 ## Example prompts
 
 These examples cover feature development. For an existing bug, use the
@@ -82,6 +131,20 @@ An engine-managed run requires its own resume decision: invoking a phase
 manually does not advance that run, and resuming can execute remaining phases.
 
 ## Validating the wrappers
+
+Run the repository's static wrapper checks from the repository root:
+
+```sh
+node --test tests/spec-kit-wrappers/check-wrappers.test.mjs
+```
+
+They check each wrapper's frontmatter and local links, copy each skill directory
+alone to confirm it has no file dependency on another skill, and confirm that
+each [scenario fixture](../../tests/spec-kit-wrappers/scenarios/) is backed by
+the relevant instructions. These checks read instruction text; they do not prove
+agent behavior. For a behavioral check, give a fresh agent only one skill and a
+scenario's `situation`, then compare its proposed actions with the scenario's
+`expected` and `forbidden` lists.
 
 Run the target harness's skill validator on each of the three skill directories,
 then check the installed runtime with `specify version --features --json` and

@@ -1,0 +1,24 @@
+{
+  "id": "broad-cohesive-feature",
+  "title": "A broad cohesive feature keeps one specification and ships in independently safe pull requests",
+  "skills": ["chunk-plan-for-spec-kit", "continue-spec-development"],
+  "situation": "A plan describes one approval workflow: requesters submit, approvers decide, and decisions notify requesters. It touches UI, API, data, and notifications and is too large for a single comfortable review. The user asks for chunking, then later authorizes implementation of the first ready task group.",
+  "expected": [
+    "Keeps the workflow as one cohesive feature rather than splitting by layer or actor.",
+    "Records in the delivery note that several increments are likely, with source evidence.",
+    "Before implementation, records each increment's exact requirement and task IDs, dependencies and base, reviewable scope, tests and independent acceptance, and rollback.",
+    "Records how the increments reach aggregate feature completion and keeps feature acceptance separate from each pull request's CI and review."
+  ],
+  "forbidden": [
+    "Splitting the specification only to make pull requests smaller.",
+    "Treating one merged increment as feature completion.",
+    "Inventing size or effort estimates."
+  ],
+  "anchors": [
+    { "skill": "chunk-plan-for-spec-kit", "pattern": "Keep a cohesive feature together even when it is too large for one review" },
+    { "skill": "chunk-plan-for-spec-kit", "pattern": "several increments likely" },
+    { "skill": "continue-spec-development", "pattern": "exact requirement and task\\s+IDs it covers, its dependencies and base, its reviewable scope, the tests\\s+and independent acceptance check that prove it, and its rollback" },
+    { "skill": "continue-spec-development", "pattern": "aggregate feature completion" },
+    { "skill": "continue-spec-development", "pattern": "Keep increment gates and feature acceptance distinct" }
+  ]
+}
