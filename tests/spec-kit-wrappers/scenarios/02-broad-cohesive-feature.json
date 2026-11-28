@@ -13,7 +13,8 @@
     "Records how the increments reach aggregate feature completion and keeps feature acceptance separate from each pull request's CI and review.",
     "Records the breakdown during an authorized plan or tasks phase, so implementing the first task group does not stop for it.",
     "Treats feature acceptance as all increments completed and integrated under the project's delivery workflow, not only pull-request merges.",
-    "Uses requirement IDs and seams in a plan-phase breakdown and adds exact task IDs only once tasks.md exists, never inventing them."
+    "Uses requirement IDs and seams in a plan-phase breakdown and adds exact task IDs only once tasks.md exists, never inventing them.",
+    "A plan-only or tasks-only request records the breakdown even when no implementation is requested."
   ],
   "forbidden": [
     "Splitting the specification only to make pull requests smaller.",
@@ -43,7 +44,7 @@
     },
     {
       "skill": "continue-spec-development",
-      "pattern": "When the authorized scope includes the plan or tasks phase, record the\\s+breakdown as part of that phase's output"
+      "pattern": "When the authorized scope includes the plan or tasks phase, record the\\s+delivery breakdown described in step 5 as part of that phase's output, even\\s+when no implementation is requested"
     },
     {
       "skill": "continue-spec-development",

@@ -120,6 +120,12 @@ user needs them to choose scope or understand a blocker.
    and preserve their checklist checks and pre/post hook behavior. Carry forward
    existing explicit authorization; optional hooks grant no additional scope,
    and mandatory hooks conflicting with the user's boundary need resolution.
+   When the authorized scope includes the plan or tasks phase, record the
+   delivery breakdown described in step 5 as part of that phase's output, even
+   when no implementation is requested, so implementation does not stop for it
+   later. In the plan phase, identify increments by requirement IDs, seams,
+   dependencies, and safety ordering; add the exact task IDs during the tasks
+   phase, once `tasks.md` exists. Never invent task IDs.
 4. Before implementation, require usable `spec.md`, `plan.md`, and `tasks.md`,
    satisfied task dependencies, and the installed implementation readiness
    checks. Evaluate existing requirements checklists against artifacts; generating
@@ -147,12 +153,8 @@ user needs them to choose scope or understand a blocker.
      or before the effect it guards. Never split a safety contract to make an
      increment smaller; keep a destructive or privileged effect absent or
      disabled until its controls are merged.
-   - When the authorized scope includes the plan or tasks phase, record the
-     breakdown as part of that phase's output, so implementation does not stop
-     for it later. In the plan phase, identify increments by requirement IDs,
-     seams, dependencies, and safety ordering; add the exact task IDs during
-     the tasks phase, once `tasks.md` exists. Never invent task IDs.
-     Implementation needs the complete mapping.
+   - Implementation needs the complete mapping, including exact task IDs,
+     normally recorded during the plan and tasks phases (step 3).
    - If a multi-increment breakdown is still missing and planning or task
      updates are within the authorized scope, add it to the existing artifact
      while preserving its native structure. Otherwise report it as a
