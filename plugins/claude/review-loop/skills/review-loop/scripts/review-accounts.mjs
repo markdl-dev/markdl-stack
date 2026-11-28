@@ -78,15 +78,16 @@ export function resolveReviewerSettings(requested = {}, env = process.env) {
 export function reviewerSettings(requested = {}, env = process.env) {
   return resolveReviewerSettings(requested, env).settings;
 }
-// Read the model and reasoning effort Codex reports in its session header.
-// Null means the CLI did not report a value, not that it matched the request.
-export function observedReviewerSettings(text) {
-  const value = pattern => String(text).match(pattern)?.[1] ?? null;
-  return {
-    model: value(/^model:[ \t]*(\S+)[ \t]*$/m),
-    reasoningEffort: value(/^reasoning effort:[ \t]*(\S+)[ \t]*$/m),
-    source: 'Codex CLI session header',
-  };
+// Read the model and reasoning effort from the first "--------"-delimited
+// session header Codex writes to stderr. Review text is never parsed. Null
+// means the CLI did not report a value, not that it matched the request.
+export function observedReviewerSettings(stderrText) {
+  const lines = String(stderrText).split(/\r?\n/);
+  const start = lines.findIndex(line => line.trim() === '--------');
+  const end = start < 0 ? -1 : lines.findIndex((line, index) => index > start && line.trim() === '--------');
+  const header = end > start ? lines.slice(start + 1, end) : [];
+  const value = label => header.map(line => line.match(new RegExp(`^${label}:[ \\t]*(\\S+)[ \\t]*$`))?.[1]).find(Boolean) ?? null;
+  return { model: value('model'), reasoningEffort: value('reasoning effort'), source: 'Codex CLI session header' };
 }
 // Extract an exact provider error without guessing a replacement setting.
 export function providerFailure(text) {

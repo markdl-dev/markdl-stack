@@ -14,6 +14,7 @@ import {
   readdirSync,
   renameSync,
   statSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
@@ -433,6 +434,40 @@ function writeJson(path, value) {
   renameSync(temporaryPath, path);
 }
 
+// Every state-changing action holds an exclusive lock from before state is read
+// until the process exits, so a reviewer transition cannot interleave with an
+// in-flight pass or another runner action. Dry runs only read.
+const lockPath = join(loopDir, "runner.lock");
+function processAlive(pid) {
+  try { process.kill(pid, 0); return true; }
+  catch (error) { return error.code === "EPERM"; }
+}
+function acquireRunnerLock() {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      writeFileSync(lockPath, `${JSON.stringify({ pid: process.pid, action: transitionInput ? "change-reviewer" : "runner", started_at: new Date().toISOString() })}\n`, { flag: "wx" });
+      process.on("exit", () => {
+        try { if (JSON.parse(readFileSync(lockPath, "utf8")).pid === process.pid) unlinkSync(lockPath); }
+        catch { /* Already released. */ }
+      });
+      return;
+    } catch (error) {
+      if (error.code !== "EEXIST") fail(`Cannot create the review-loop lock: ${error.message}`, 6);
+      let holder = null;
+      try { holder = JSON.parse(readFileSync(lockPath, "utf8")); } catch { /* Possibly still being written. */ }
+      const fresh = holder === null && Date.now() - statSync(lockPath).mtimeMs < 10_000;
+      if (fresh || (holder && Number.isSafeInteger(holder.pid) && processAlive(holder.pid))) {
+        fail(transitionInput
+          ? `A reviewer or another runner action is still running${holder ? ` (pid ${holder.pid})` : ""}; wait for it to finish before changing reviewer settings.`
+          : `Another review-loop runner action is active${holder ? ` (pid ${holder.pid})` : ""}; wait for it to finish.`, 6);
+      }
+      try { unlinkSync(lockPath); } catch { /* Another process removed the stale lock. */ }
+    }
+  }
+  fail("Could not acquire the review-loop lock; retry after other runner actions finish.", 6);
+}
+if (!dryRun) acquireRunnerLock();
+
 let state = readJson(statePath, ".review-loop-v2/state.json");
 let checkpoint = readJson(
   checkpointPath,
@@ -455,36 +490,51 @@ const legacySettings = !state.reviewer_settings && Boolean(state.reviewer_accoun
 const activeSettings = activeCycle
   ? state.reviewer_settings ?? (state.reviewer_account ? { model: "gpt-6-sol", reasoningEffort: "xhigh" } : null)
   : null;
+// settingsSources holds the canonical origin of each value and is persisted;
+// displaySources adds the active-cycle label for reports only.
 let settingsSources;
-function pinnedSources(settings) {
+let displaySources;
+function canonicalPinnedSources(settings) {
   const recorded = state.reviewer_settings_sources ?? {};
+  const origin = key => settings[key] === null ? SOURCES.provider : recorded[key] ?? null;
+  return { model: origin("model"), reasoningEffort: origin("reasoningEffort") };
+}
+function pinnedDisplay(settings, canonical) {
   const describe = key => settings[key] === null
     ? SOURCES.provider
-    : recorded[key] ? `${SOURCES.activeCycle}; originally ${recorded[key]}` : `${SOURCES.activeCycle}; original source not recorded${legacySettings ? " (legacy pinned default)" : ""}`;
+    : canonical[key] ? `${SOURCES.activeCycle}; originally ${canonical[key]}` : `${SOURCES.activeCycle}; original source not recorded${legacySettings ? " (legacy pinned default)" : ""}`;
   return { model: describe("model"), reasoningEffort: describe("reasoningEffort") };
 }
 if (transitionInput) {
   if (!activeCycle) fail("Reviewer settings change only within an active review cycle on this branch and base. Start a new cycle with --model or --reasoning instead.", 6);
   const fromSettings = activeSettings ?? { model: null, reasoningEffort: null };
   selectedSettings = { ...fromSettings, ...requestedSettings };
-  const previous = pinnedSources(fromSettings);
+  const previous = canonicalPinnedSources(fromSettings);
+  const previousDisplay = pinnedDisplay(fromSettings, previous);
+  const changed = key => Object.hasOwn(requestedSettings, key);
   settingsSources = {
-    model: Object.hasOwn(requestedSettings, "model") ? SOURCES.transition : previous.model,
-    reasoningEffort: Object.hasOwn(requestedSettings, "reasoningEffort") ? SOURCES.transition : previous.reasoningEffort,
+    model: changed("model") ? SOURCES.transition : previous.model,
+    reasoningEffort: changed("reasoningEffort") ? SOURCES.transition : previous.reasoningEffort,
+  };
+  displaySources = {
+    model: changed("model") ? SOURCES.transition : previousDisplay.model,
+    reasoningEffort: changed("reasoningEffort") ? SOURCES.transition : previousDisplay.reasoningEffort,
   };
 } else if (activeSettings) {
   for (const key of Object.keys(requestedSettings)) if (requestedSettings[key] !== activeSettings[key]) fail("The active cycle's reviewer settings are pinned. To change them, record an authorized transition with --change-reviewer <decision-file> and --model or --reasoning.", 6);
   selectedSettings = activeSettings;
-  settingsSources = pinnedSources(activeSettings);
+  settingsSources = canonicalPinnedSources(activeSettings);
+  displaySources = pinnedDisplay(activeSettings, settingsSources);
 } else {
   try { ({ settings: selectedSettings, sources: settingsSources } = resolveReviewerSettings(requestedSettings)); }
   catch (error) { fail(error.message, 2); }
+  displaySources = settingsSources;
 }
 function provenanceRecord() {
   return {
     account: { value: reviewerAccount, source: accountSource },
-    model: { requested: selectedSettings.model, source: settingsSources.model },
-    reasoning_effort: { requested: selectedSettings.reasoningEffort, source: settingsSources.reasoningEffort },
+    model: { requested: selectedSettings.model, source: displaySources.model },
+    reasoning_effort: { requested: selectedSettings.reasoningEffort, source: displaySources.reasoningEffort },
   };
 }
 function settingsMatch(saved) {
@@ -649,22 +699,10 @@ function localArtifact(path) {
 function assertContext() {
   if (state.branch !== branch || state.base !== base || state.base_sha !== baseSha || state.merge_base !== mergeBase) fail("The active branch/base changed.", 6);
 }
-const attemptPattern = /^pass-\d+-reviewer-.+\.json$/;
-function runningReviewer() {
-  for (const name of readdirSync(loopDir).filter(name => attemptPattern.test(name))) {
-    const attempt = readJson(join(loopDir, name), `.review-loop-v2/${name}`);
-    if (attempt.status !== "running" || !Number.isSafeInteger(attempt.pid)) continue;
-    try { process.kill(attempt.pid, 0); return attempt; }
-    catch (error) { if (error.code === "EPERM") return attempt; }
-  }
-  return null;
-}
 if (transitionInput) {
   assertContext();
   if (requestedAccount && requestedAccount !== (state.reviewer_account ?? null)) fail("A reviewer transition cannot change the account; keep the cycle's account.", 6);
   if (state.status === "review_ready") fail("Resolve the current Codex report with --assess and --resolve before changing reviewer settings.", 6);
-  const running = runningReviewer();
-  if (running) fail(`A reviewer is still running for pass ${running.pass}; wait for it to finish before changing reviewer settings.`, 6);
   const fromSettings = activeSettings ?? { model: null, reasoningEffort: null };
   if (fromSettings.model === selectedSettings.model && fromSettings.reasoningEffort === selectedSettings.reasoningEffort) {
     result({ status: "no_change", pass: state.pass, reviewer_settings: selectedSettings });
@@ -679,7 +717,7 @@ if (transitionInput) {
     pass: state.pass,
     from: fromSettings,
     to: selectedSettings,
-    from_sources: pinnedSources(fromSettings),
+    from_sources: pinnedDisplay(fromSettings, canonicalPinnedSources(fromSettings)),
     status_before: state.status,
     status_after: statusAfter,
     decision: decisionPath,
@@ -1231,37 +1269,41 @@ const passLabel = String(pass).padStart(2, "0");
 const reportRelative = `.review-loop-v2/pass-${passLabel}-codex.md`;
 const reportPath = join(repoRoot, reportRelative);
 
-let codexArgs;
+// Every scope passes custom instructions so the reviewer is told to ignore local
+// review history. `codex review` rejects instructions combined with --base or
+// --uncommitted, so those scopes describe their target in the prompt instead.
+const REVIEWER_RULES = [
+  "Inspect current file contents so working-tree changes override older committed versions.",
+  "Do not edit files and do not read .review-loop or .review-loop-v2 artifacts.",
+  "Return only prioritized, actionable P0-P3 findings with file and line evidence.",
+];
+let reviewTarget;
 if (reviewScope === "uncommitted") {
-  codexArgs = ["review", "--uncommitted"];
+  reviewTarget = [
+    "Review only the staged, unstaged, and untracked changes in the working tree relative to HEAD.",
+    "Treat committed history as context, not review targets.",
+  ];
 } else if (reviewScope === "since-last") {
-  codexArgs = [
-    "review",
-    [
-      `Review only changes added after completed review checkpoint ${baselineCheckpoint.head}.`,
-      `Include commits in ${baselineCheckpoint.head}..HEAD plus all staged, unstaged, and untracked changes.`,
-      "Treat earlier branch changes as context, not review targets, unless the newer changes introduce a regression in them.",
-      "Inspect current file contents so working-tree changes override older committed versions.",
-      "Do not edit files and do not read .review-loop or .review-loop-v2 artifacts.",
-      "Return only prioritized, actionable P0-P3 findings with file and line evidence.",
-    ].join(" "),
+  reviewTarget = [
+    `Review only changes added after completed review checkpoint ${baselineCheckpoint.head}.`,
+    `Include commits in ${baselineCheckpoint.head}..HEAD plus all staged, unstaged, and untracked changes.`,
+    "Treat earlier branch changes as context, not review targets, unless the newer changes introduce a regression in them.",
   ];
 } else if (sourceState === "committed") {
-  codexArgs = ["review", "--base", base];
+  reviewTarget = [
+    `Review the committed changes on this branch against base branch ${base}: the diff from merge base ${mergeBase} through HEAD.`,
+  ];
 } else if (sourceState === "uncommitted") {
-  codexArgs = ["review", "--uncommitted"];
+  reviewTarget = [
+    "Review the complete proposed change: all staged, unstaged, and untracked changes in the working tree relative to HEAD.",
+  ];
 } else {
-  codexArgs = [
-    "review",
-    [
-      `Review the complete current proposed change against base branch ${base}.`,
-      "Include committed changes from the merge base through HEAD plus all staged, unstaged, and untracked changes.",
-      "Inspect current file contents so working-tree changes override older committed versions.",
-      "Do not edit files and do not read .review-loop or .review-loop-v2 artifacts.",
-      "Return only prioritized, actionable P0-P3 findings with file and line evidence.",
-    ].join(" "),
+  reviewTarget = [
+    `Review the complete current proposed change against base branch ${base}.`,
+    "Include committed changes from the merge base through HEAD plus all staged, unstaged, and untracked changes.",
   ];
 }
+const codexArgs = ["review", [...reviewTarget, ...REVIEWER_RULES].join(" ")];
 
 // Omitted model settings leave Codex's configured defaults intact.
 codexArgs.splice(1, 0,
@@ -1318,14 +1360,14 @@ const provenance = provenanceRecord();
 process.stderr.write(`Reviewer account: ${reviewerAccount} (${provenance.account.source}); model: ${selectedSettings.model ?? "Codex default"} (${provenance.model.source}); reasoning: ${selectedSettings.reasoningEffort ?? "Codex default"} (${provenance.reasoning_effort.source}).\n`);
 
 // Persist the requested settings and their sources before the reviewer starts,
-// so failed attempts keep a record and transitions can see a running reviewer.
+// so failed and discarded attempts keep a record.
 const attemptStartedAt = new Date().toISOString();
 const attemptRelative = `.review-loop-v2/pass-${passLabel}-reviewer-${attemptStartedAt.replace(/[:.]/g, "-")}.json`;
 const attemptPath = join(repoRoot, attemptRelative);
-let attempt = { pass, status: "running", pid: process.pid, started_at: attemptStartedAt, provenance, observed: null };
+let attempt = { pass, status: "running", started_at: attemptStartedAt, provenance, observed: null };
 writeJson(attemptPath, attempt);
 function finishAttempt(status, extra = {}) {
-  attempt = { ...attempt, ...extra, status, pid: null, finished_at: new Date().toISOString() };
+  attempt = { ...attempt, ...extra, status, finished_at: new Date().toISOString() };
   writeJson(attemptPath, attempt);
 }
 
@@ -1356,7 +1398,7 @@ const exitCode = await new Promise((resolveExit) => {
 
 const reviewText = Buffer.concat(outputChunks).toString("utf8").trim();
 const errorText = Buffer.concat(errorChunks).toString("utf8").trim();
-const observed = observedReviewerSettings(`${errorText}\n${reviewText}`);
+const observed = observedReviewerSettings(errorText);
 const requestedLabel = (value, source) => `${value ?? "Codex default"} (${source})`;
 
 if (exitCode !== 0) {
@@ -1402,7 +1444,6 @@ if (computeStateFingerprint() !== fingerprint) { finishAttempt("discarded", { ob
 try {
   if (accountIdentity(reviewerAccount).identity_sha256 !== login.identity_sha256) { finishAttempt("discarded", { observed, reason: "login changed during review" }); fail("The reviewer login changed while Codex was reviewing; discard the stale result.", 6); }
 } catch (error) { finishAttempt("discarded", { observed, reason: "login identity unavailable" }); fail(error.message, 6); }
-finishAttempt("completed", { observed, report: reportRelative });
 
 const reviewedAt = new Date().toISOString();
 const reviewerEvidence = { reviewer_provenance: provenance, observed_reviewer: observed, reviewer_attempt: attemptRelative };
@@ -1484,6 +1525,7 @@ state = {
   ],
 };
 writeJson(statePath, state);
+finishAttempt("completed", { observed, report: reportRelative });
 
 process.stdout.write("\n");
 result({

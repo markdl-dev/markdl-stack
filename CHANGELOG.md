@@ -15,8 +15,16 @@ for the update rules.
   selected model or effort fails, without choosing another. A new
   `--change-reviewer` transition records an authorized model or effort change
   for an active cycle while preserving findings, history, pass numbering, and
-  the total budget; the new reviewer must confirm completion itself. The Codex
-  skill returns `BLOCKED` instead of substituting a reviewer setting.
+  the total budget; the new reviewer must confirm completion itself. Runner
+  actions share a lock so a transition cannot interleave with a running pass.
+  The Codex skill returns `BLOCKED` instead of substituting a reviewer setting.
+
+### Fixed
+
+- Review Loop for Claude now tells the reviewer to ignore local review history
+  for committed-only and uncommitted reviews too; previously only mixed and
+  since-last reviews carried that instruction. It remains an instruction, not a
+  sandbox restriction.
 
 ## 0.2.0 - 2026-11-28
 

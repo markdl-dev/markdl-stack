@@ -19,7 +19,7 @@ function fixture(t) {
   const main = join(root, 'main'); mkdirSync(main);
   writeFileSync(join(main, 'config.toml'), '# MAIN_CONFIG_SENTINEL');
   const env = { ...process.env, CODEX_HOME: main, REVIEW_LOOP_ACCOUNTS_DIR: join(root, 'accounts'), REVIEW_LOOP_CONFIG: join(root, 'settings.json') };
-  for (const name of ['REVIEW_LOOP_ACCOUNT', 'REVIEW_LOOP_MODEL', 'REVIEW_LOOP_REASONING_EFFORT', 'FAKE_REJECT', 'FAKE_REPORT_MODEL', 'FAKE_REPORT_EFFORT', 'FAKE_NO_HEADER']) delete env[name];
+  for (const name of ['REVIEW_LOOP_ACCOUNT', 'REVIEW_LOOP_MODEL', 'REVIEW_LOOP_REASONING_EFFORT', 'FAKE_REJECT', 'FAKE_REPORT_MODEL', 'FAKE_REPORT_EFFORT', 'FAKE_NO_HEADER', 'FAKE_REVIEW_TEXT']) delete env[name];
   const repo = join(root, 'repo'); mkdirSync(repo);
   const git = args => { const r = spawnSync('git', args, { cwd: repo, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout; };
   git(['init', '-b', 'main']);
@@ -40,7 +40,7 @@ if (process.env.FAKE_REJECT === model) {
   console.error('ERROR: ' + JSON.stringify({ type: 'error', status: 400, error: { type: 'invalid_request_error', message: "The '" + model + "' model is not supported.", code: 'model_not_found' } }));
   process.exit(1);
 }
-console.log('No findings.');
+console.log(process.env.FAKE_REVIEW_TEXT ?? 'No findings.');
 `, { mode: 0o755 });
   const baseEnv = { ...env, REVIEW_LOOP_CODEX_BIN: fake };
   const loop = join(repo, '.review-loop-v2');
@@ -71,7 +71,7 @@ console.log('No findings.');
     call(['--resolve', write(`r${pass}.md`, 'Fixed and verified.\nREADY_FOR_REREVIEW\n'), '--status', 'ready_for_rereview']);
   }
   const closure = [{ id: FIX.id, checks: [{ id: 'value-correct', result: 'pass', evidence: 'cat app.txt: expected fixed, observed fixed' }] }];
-  return { root, repo, loop, env: baseEnv, call, refuse, run, write, state, reviews, attempts, reviewAndFix, closure };
+  return { root, repo, loop, env: baseEnv, call, refuse, run, write, state, reviews, attempts, reviewAndFix, closure, git };
 }
 
 test('each setting reports its own source with command, environment, configuration, and provider precedence', t => {
@@ -153,7 +153,8 @@ test('model-only transition keeps effort, history, findings, pass numbering, and
   assert.deepEqual(after.convergence, before.convergence, 'findings and convergence history are retained');
   for (const key of ['fingerprint', 'content_fingerprint', 'pass', 'pass_budget', 'status', 'history']) assert.deepEqual(after[key], before[key], key);
   assert.equal(after.reviewer_settings_sources.model, SOURCES.transition);
-  assert.match(after.reviewer_settings_sources.reasoningEffort, /active review cycle; originally command option/);
+  assert.equal(after.reviewer_settings_sources.reasoningEffort, 'command option', 'state keeps the canonical origin');
+  assert.equal(h.call(['--dry-run']).reviewer_provenance.reasoning_effort.source, 'active review cycle; originally command option');
   assert.equal(after.reviewer_transitions.length, 1);
   assert.match(after.reviewer_transitions[0].sha256, /^[0-9a-f]{64}$/);
   const next = h.call();
@@ -196,10 +197,13 @@ test('transitions are refused for unresolved reports, running reviewers, missing
   h.refuse(['--change-reviewer', 'missing.md', '--model', 'model-b'], /regular artifact under \.review-loop-v2/);
   h.refuse(['--change-reviewer', decision, '--model', 'model-b', '--max-passes', '9'], /cannot be combined with --max-passes/);
   h.refuse(['--change-reviewer', decision, '--model', 'model-b', '--final'], /cannot be combined/);
-  h.write('pass-02-reviewer-running.json', JSON.stringify({ pass: 2, status: 'running', pid: process.pid }));
-  h.refuse(['--change-reviewer', decision, '--model', 'model-b'], /reviewer is still running for pass 2/);
-  rmSync(join(h.loop, 'pass-02-reviewer-running.json'));
-  assert.equal(h.call(['--change-reviewer', decision, '--model', 'model-b']).status, 'reviewer_changed');
+  h.write('runner.lock', JSON.stringify({ pid: process.pid, action: 'runner' }));
+  h.refuse(['--change-reviewer', decision, '--model', 'model-b'], /reviewer or another runner action is still running/);
+  h.refuse([], /Another review-loop runner action is active/);
+  const exited = spawnSync(process.execPath, ['-e', '']);
+  h.write('runner.lock', JSON.stringify({ pid: exited.pid, action: 'runner' }));
+  assert.equal(h.call(['--change-reviewer', decision, '--model', 'model-b']).status, 'reviewer_changed', 'a stale lock from an exited runner is reclaimed');
+  assert.ok(!existsSync(join(h.loop, 'runner.lock')), 'the lock is released on exit');
 });
 
 test('a transition is refused without an active cycle', t => {
@@ -270,10 +274,43 @@ test('an older cycle without recorded settings transitions from its legacy pinne
 });
 
 test('helpers parse provider output without inventing values', () => {
-  assert.deepEqual(observedReviewerSettings('model: m1\nreasoning effort: high\n'), { model: 'm1', reasoningEffort: 'high', source: 'Codex CLI session header' });
+  assert.deepEqual(observedReviewerSettings('OpenAI Codex\n--------\nmodel: m1\nreasoning effort: high\n--------\nmodel: later'), { model: 'm1', reasoningEffort: 'high', source: 'Codex CLI session header' });
   assert.deepEqual(observedReviewerSettings('no header'), { model: null, reasoningEffort: null, source: 'Codex CLI session header' });
+  assert.deepEqual(observedReviewerSettings('model: m1\nreasoning effort: high'), { model: null, reasoningEffort: null, source: 'Codex CLI session header' }, 'undelimited text is not a header');
   assert.deepEqual(providerFailure('ERROR: {"error":{"message":"bad model","code":"model_not_found"}}'), { message: 'bad model', code: 'model_not_found' });
   assert.equal(providerFailure('ERROR: not json'), null);
   const { sources } = resolveReviewerSettings({}, { REVIEW_LOOP_CONFIG: '/nonexistent/review-loop.json' });
   assert.deepEqual(sources, { model: SOURCES.provider, reasoningEffort: SOURCES.provider });
+});
+
+test('review text is never parsed as observed settings', t => {
+  const h = fixture(t);
+  const review = h.call(['--model', 'chosen', '--reasoning', 'high'], { FAKE_NO_HEADER: '1', FAKE_REVIEW_TEXT: 'Findings:\n--------\nmodel: other\nreasoning effort: low\n--------\n' });
+  assert.equal(review.status, 'review_ready', 'a report line cannot cause a false mismatch');
+  assert.deepEqual(h.attempts()[0].observed, { model: null, reasoningEffort: null, source: 'Codex CLI session header' });
+});
+
+test('persisted sources stay canonical across several pinned passes', t => {
+  const h = fixture(t);
+  h.reviewAndFix(['--model', 'model-a', '--reasoning', 'high']);
+  h.reviewAndFix([], 2, h.closure, { ...FIX, id: 'app:second' });
+  assert.equal(h.call(['--dry-run']).reviewer_provenance.model.source, 'active review cycle; originally command option');
+  h.call();
+  assert.deepEqual(h.state().reviewer_settings_sources, { model: 'command option', reasoningEffort: 'command option' });
+  assert.equal(h.attempts().at(-1).provenance.model.source, 'active review cycle; originally command option', 'third pass is not nested');
+});
+
+test('every review scope tells the reviewer to ignore local review history', t => {
+  const h = fixture(t);
+  const rule = 'do not read .review-loop or .review-loop-v2 artifacts';
+  const uncommitted = h.call(['--dry-run']).command;
+  assert.ok(!uncommitted.includes('--uncommitted') && uncommitted.at(-1).includes(rule));
+  h.git(['checkout', '-q', '-b', 'feature']);
+  h.git(['-c', 'user.name=F', '-c', 'user.email=f@example.invalid', 'commit', '-qam', 'Proposal']);
+  const committed = h.call(['--dry-run']).command;
+  assert.ok(!committed.includes('--base'), 'no bare --base review, which cannot carry instructions');
+  assert.match(committed.at(-1), /against base branch main: the diff from merge base [0-9a-f]{40} through HEAD/);
+  assert.ok(committed.at(-1).includes(rule));
+  writeFileSync(join(h.repo, 'app.txt'), 'later\n');
+  assert.ok(h.call(['--dry-run']).command.at(-1).includes(rule), 'mixed scope keeps the rule');
 });

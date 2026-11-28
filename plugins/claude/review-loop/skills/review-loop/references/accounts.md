@@ -93,7 +93,8 @@ reasoning effort with the source of each value:
 
 Each attempt is saved as `.review-loop-v2/pass-NN-reviewer-<time>.json` before
 Codex starts, including failed attempts. After Codex runs, the record adds the
-model and reasoning effort that Codex reported in its session header. Requested
+model and reasoning effort from the `--------`-delimited session header Codex
+writes to stderr; review text is never parsed for settings. Requested
 and observed values are stored separately; a missing header is recorded as
 unobserved, not as a match. Reports, cycle state, and history entries carry the
 same provenance. Records hold no credential contents or account identity beyond
@@ -123,8 +124,9 @@ The decision file under `.review-loop-v2/` records who authorized the change and
 why. Supply `--model`, `--reasoning`, or both; an omitted setting keeps its
 current value. The runner:
 
-- refuses while a reviewer is running or a report awaits `--assess` and
-  `--resolve`, and outside an active cycle on the same branch and base;
+- refuses while another runner action holds the cycle lock (including a
+  running reviewer) or a report awaits `--assess` and `--resolve`, and outside
+  an active cycle on the same branch and base;
 - refuses `--account`, `--max-passes`, `--final`, and `--scope` changes;
 - records the previous and new settings, sources, status, decision path, and
   the decision's SHA-256 in `reviewer_transitions`;
@@ -140,12 +142,14 @@ The completion checkpoint names the settings of the pass that confirmed it.
 
 - Observed settings come from the Codex CLI header. If the CLI stops printing
   it, the runner records them as unobserved and relies on the provider's error.
-- A running reviewer is detected from its attempt record and process ID. If an
-  interrupted runner's process ID is reused, the transition stays refused until
-  that unrelated process exits.
-- The reviewer sandbox comes from Codex's own configuration. The runner discards
-  a pass when the reviewed target changes, but it does not technically prevent
-  reading local files.
+- Every state-changing runner action holds `.review-loop-v2/runner.lock` from
+  before it reads state until it exits. A lock left by an exited process is
+  reclaimed; if that process ID has been reused, actions stay refused until the
+  unrelated process exits.
+- Every review scope tells the reviewer not to read `.review-loop/` or
+  `.review-loop-v2/`. This is an instruction only: the reviewer sandbox comes
+  from Codex's own configuration and does not technically block those reads.
+  The runner discards a pass when the reviewed target changes during review.
 
 ## Current Codex login
 
