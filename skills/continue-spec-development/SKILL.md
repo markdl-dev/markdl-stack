@@ -147,10 +147,13 @@ user needs them to choose scope or understand a blocker.
      or before the effect it guards. Never split a safety contract to make an
      increment smaller; keep a destructive or privileged effect absent or
      disabled until its controls are merged.
-   - If a multi-increment breakdown is missing and planning or task updates are
-     within the authorized scope, add it to the existing artifact while
-     preserving its native structure. Otherwise report it as a prerequisite. Do not
-     retroactively split work that has already merged.
+   - When the authorized scope includes the plan or tasks phase, record the
+     breakdown as part of that phase's output, so implementation does not stop
+     for it later.
+   - If a multi-increment breakdown is still missing and planning or task
+     updates are within the authorized scope, add it to the existing artifact
+     while preserving its native structure. Otherwise report it as a
+     prerequisite. Do not retroactively split work that has already merged.
    - Existing user and project policy takes precedence. If the breakdown
      conflicts with a rule such as one pull request per specification, report
      the conflict and do not execute the conflicting breakdown. Following the
@@ -221,9 +224,10 @@ subagents override this default.
    gap remains without progress and report the unresolved evidence or blocker.
 8. Keep increment gates and feature acceptance distinct. Each increment needs
    the project's full required CI and independent review on its exact change.
-   Feature acceptance needs every increment in the breakdown merged and the
-   specification's success criteria verified together. A passing increment
-   does not complete the feature.
+   Feature acceptance needs every increment in the breakdown completed and
+   integrated according to the project's delivery workflow, such as merged pull
+   requests, and the specification's success criteria verified together. A
+   passing increment does not complete the feature.
 9. When the user asks for a pull request for a partial increment, reference the
    parent feature or issue without a closing directive such as
    `Closes #<issue>`. Close the parent only after aggregate feature acceptance

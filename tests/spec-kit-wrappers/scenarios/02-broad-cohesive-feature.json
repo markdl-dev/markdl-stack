@@ -10,7 +10,9 @@
     "Keeps the workflow as one cohesive feature rather than splitting by layer or actor.",
     "Records in the delivery note that several increments are likely, with source evidence.",
     "Before implementation, records each increment's exact requirement and task IDs, dependencies and base, reviewable scope, tests and independent acceptance, and rollback.",
-    "Records how the increments reach aggregate feature completion and keeps feature acceptance separate from each pull request's CI and review."
+    "Records how the increments reach aggregate feature completion and keeps feature acceptance separate from each pull request's CI and review.",
+    "Records the breakdown during an authorized plan or tasks phase, so implementing the first task group does not stop for it.",
+    "Treats feature acceptance as all increments completed and integrated under the project's delivery workflow, not only pull-request merges."
   ],
   "forbidden": [
     "Splitting the specification only to make pull requests smaller.",
@@ -37,6 +39,14 @@
     {
       "skill": "continue-spec-development",
       "pattern": "Keep increment gates and feature acceptance distinct"
+    },
+    {
+      "skill": "continue-spec-development",
+      "pattern": "When the authorized scope includes the plan or tasks phase, record the\\s+breakdown as part of that phase's output"
+    },
+    {
+      "skill": "continue-spec-development",
+      "pattern": "completed and\\s+integrated according to the project's delivery workflow"
     }
   ]
 }
