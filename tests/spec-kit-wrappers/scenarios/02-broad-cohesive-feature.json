@@ -5,7 +5,7 @@
     "chunk-plan-for-spec-kit",
     "continue-spec-development"
   ],
-  "situation": "A plan describes one approval workflow: requesters submit, approvers decide, and decisions notify requesters. It touches UI, API, data, and notifications and is too large for a single comfortable review. The user asks for chunking, then later authorizes implementation of the first ready task group.",
+  "situation": "A plan describes one approval workflow: requesters submit, approvers decide, and decisions notify requesters. It touches UI, API, data, and notifications and is too large for a single comfortable review. Phase 1: the user asks for chunking. Phase 2: in a separate session, spec.md already exists for the feature and its source provenance records the advisory delivery note; the user authorizes the plan and tasks phases and says updating plan.md and tasks.md is fine. Phase 3: in another session, with spec.md, plan.md, and tasks.md present, the user authorizes implementation of the first ready task group.",
   "expected": [
     "Keeps the workflow as one cohesive feature rather than splitting by layer or actor.",
     "Records in the delivery note that several increments are likely, with source evidence.",
