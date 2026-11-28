@@ -50,7 +50,8 @@ When the input passes this test:
 3. Identify assumptions, missing exclusions, or decision gates that
    `$start-spec-feat` should capture or clarify.
 4. Assess its reviewability and give its delivery note, as described below.
-5. Provide an exact `$start-spec-feat` or `/start-spec-feat` invocation.
+5. Provide an exact `$start-spec-feat` or `/start-spec-feat` invocation that
+   includes the delivery note's key points, because no roadmap records them.
 6. Do not create a multi-feature roadmap unless the user explicitly wants one.
 
 A cohesive feature may contain several prioritized, independently testable user
@@ -76,6 +77,9 @@ independently reviewable, safely mergeable change set, such as one pull request.
   specification.
 - Expect a small cohesive feature to need one delivery increment. Do not propose
   extra pull requests for it.
+- Existing project delivery rules take precedence over these defaults. Read them
+  in the constitution, `AGENTS.md`, or `CLAUDE.md`; when a rule conflicts with
+  the assessment, follow the rule in the note and report the conflict.
 
 Base the assessment on evidence in the sources: the number of distinct workflows
 or lifecycle transitions, affected systems and integrations, data migration or

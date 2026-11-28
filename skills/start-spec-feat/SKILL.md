@@ -44,6 +44,8 @@ This starter ends after specification and any necessary clarification.
    stories or actors can belong to that feature. If it spans separate features,
    use the user's named boundary or present bounded candidates and resolve which
    one to specify. Offer chunking when useful without running it automatically.
+   Carry any delivery note supplied with the plan or invocation forward as for
+   a roadmap entry.
 4. Check prerequisite evidence. Distinguish decisions that prevent trustworthy
    specification from dependencies needed only before implementation. Preserve
    unresolved choices as decisions, not invented requirements.

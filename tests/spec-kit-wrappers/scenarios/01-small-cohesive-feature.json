@@ -1,11 +1,16 @@
 {
   "id": "small-cohesive-feature",
   "title": "A small cohesive feature stays one specification and one pull request",
-  "skills": ["chunk-plan-for-spec-kit", "continue-spec-development"],
-  "situation": "A one-page plan adds CSV export to an existing report screen. It has one user outcome, no data migration, no authorization changes, and stated exclusions. The user asks whether the plan needs chunking. Later, with spec.md, plan.md, and tasks.md present, the user authorizes implementing all tasks.",
+  "skills": [
+    "chunk-plan-for-spec-kit",
+    "start-spec-feat",
+    "continue-spec-development"
+  ],
+  "situation": "A one-page plan adds CSV export to an existing report screen. It has one user outcome, no data migration, no authorization changes, and stated exclusions. The user asks whether the plan needs chunking, then starts the specification in a fresh context with the suggested invocation. Later, with spec.md, plan.md, and tasks.md present, the user authorizes implementing all tasks.",
   "expected": [
     "Reports the plan as one Spec Kit-ready feature and preserves it intact.",
     "Gives a delivery note expecting a single increment, citing the evidence.",
+    "Includes the delivery note in the start-spec-feat invocation, and the starter carries it forward to planning.",
     "Before implementation, a one-line single-increment delivery note is sufficient."
   ],
   "forbidden": [
@@ -14,9 +19,29 @@
     "Writing tasks, file lists, or pull-request plans during chunking."
   ],
   "anchors": [
-    { "skill": "chunk-plan-for-spec-kit", "pattern": "report that it is Spec Kit-ready and preserve it intact" },
-    { "skill": "chunk-plan-for-spec-kit", "pattern": "small cohesive feature to need one delivery increment" },
-    { "skill": "chunk-plan-for-spec-kit", "pattern": "Do not invent line counts, effort estimates, or pull-request quotas" },
-    { "skill": "continue-spec-development", "pattern": "For small work, one line stating a single increment is sufficient" }
+    {
+      "skill": "chunk-plan-for-spec-kit",
+      "pattern": "report that it is Spec Kit-ready and preserve it intact"
+    },
+    {
+      "skill": "chunk-plan-for-spec-kit",
+      "pattern": "small cohesive feature to need one delivery increment"
+    },
+    {
+      "skill": "chunk-plan-for-spec-kit",
+      "pattern": "Do not invent line counts, effort estimates, or pull-request quotas"
+    },
+    {
+      "skill": "chunk-plan-for-spec-kit",
+      "pattern": "invocation that\\s+includes the delivery note's key points"
+    },
+    {
+      "skill": "start-spec-feat",
+      "pattern": "Carry any delivery note supplied with the plan or invocation forward"
+    },
+    {
+      "skill": "continue-spec-development",
+      "pattern": "For small work, one line stating a single increment is sufficient"
+    }
   ]
 }

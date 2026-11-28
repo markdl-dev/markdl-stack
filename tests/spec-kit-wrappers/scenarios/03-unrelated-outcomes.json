@@ -1,7 +1,9 @@
 {
   "id": "unrelated-outcomes",
   "title": "Unrelated outcomes become separate specifications",
-  "skills": ["chunk-plan-for-spec-kit"],
+  "skills": [
+    "chunk-plan-for-spec-kit"
+  ],
   "situation": "A single plan bundles billing CSV exports for finance staff and a notification preferences page for end users. They share no workflow and could ship at different times. The user asks for a Spec Kit roadmap.",
   "expected": [
     "Creates separate feature slices for the two independently valuable outcomes.",
@@ -13,8 +15,17 @@
     "Invoking the specify workflow or creating feature directories."
   ],
   "anchors": [
-    { "skill": "chunk-plan-for-spec-kit", "pattern": "Create separate features only for independently valuable outcomes" },
-    { "skill": "chunk-plan-for-spec-kit", "pattern": "Source references / Delivery note / Status" },
-    { "skill": "chunk-plan-for-spec-kit", "pattern": "Do not initialize Spec Kit, invoke the specify workflow, create feature\\s+directories" }
+    {
+      "skill": "chunk-plan-for-spec-kit",
+      "pattern": "Create separate features only for independently valuable outcomes"
+    },
+    {
+      "skill": "chunk-plan-for-spec-kit",
+      "pattern": "Source references / Delivery note / Status"
+    },
+    {
+      "skill": "chunk-plan-for-spec-kit",
+      "pattern": "Do not initialize Spec Kit, invoke the specify workflow, create feature\\s+directories"
+    }
   ]
 }
