@@ -7,6 +7,21 @@ for the update rules.
 
 ## Unreleased
 
+### Changed
+
+- Separated Spec Kit feature scope from pull-request delivery scope. Chunk Plan
+  for Spec Kit adds evidence-based delivery notes without planning tasks; Start
+  Spec Feature preserves existing governance, reports conflicting rules, and
+  uses the installed constitution workflow only for authorized setup; Continue
+  Spec Development confirms a proportional delivery breakdown before
+  implementation, lands safety controls before the effects they guard, and keeps
+  per-increment review separate from feature acceptance.
+
+### Added
+
+- Repeatable static checks and scenario fixtures for the Spec Kit wrapper
+  skills, with a documented procedure for separate behavioral evaluation.
+
 ## 0.2.0 - 2026-11-28
 
 ### Added
