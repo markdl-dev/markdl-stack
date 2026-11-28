@@ -70,9 +70,82 @@ command options take precedence. Omit both fields to inherit Codex defaults.
 
 The selected overrides are recorded and pinned during an active cycle. Changing
 local defaults takes effect only on the next cycle; explicit changes to active
-overrides are rejected. Completed coverage from a different override is not
-reused. An existing v2 cycle without recorded overrides retains its historical
-`gpt-6-sol` and `xhigh` settings until it ends.
+overrides are rejected unless they use the audited transition below. Completed
+coverage from a different override is not reused. An existing v2 cycle without
+recorded overrides retains its historical `gpt-6-sol` and `xhigh` settings until
+it ends or records a transition.
+
+## Settings provenance
+
+Before each reviewer starts, the runner prints and saves the account, model, and
+reasoning effort with the source of each value:
+
+- `command option`: `--account`, `--model`, or `--reasoning`;
+- `environment REVIEW_LOOP_*`: an environment override;
+- `local review-loop configuration`: the local configuration file;
+- `active review cycle`: a value pinned by the cycle, with its original source
+  when recorded;
+- `recorded reviewer transition`: a value set by `--change-reviewer`;
+- `built-in default (current Codex login)`: the account when nothing else is set;
+- `provider default (unresolved; ...)`: no override was passed, so Codex's own
+  configuration decides. The runner does not read Codex configuration or claim
+  to know this value in advance.
+
+Each attempt is saved as `.review-loop-v2/pass-NN-reviewer-<time>.json` before
+Codex starts, including failed attempts. After Codex runs, the record adds the
+model and reasoning effort that Codex reported in its session header. Requested
+and observed values are stored separately; a missing header is recorded as
+unobserved, not as a match. Reports, cycle state, and history entries carry the
+same provenance. Records hold no credential contents or account identity beyond
+the existing account hash.
+
+## Model and effort failures
+
+If Codex rejects the request, the runner stops with exit code 7 and prints the
+exact provider message and code, the requested settings and their sources, and
+the failure log path. If Codex reports a different model or effort from an
+explicit request, the pass is discarded. In both cases no cycle state advances
+and the runner does not try another setting. Choose a setting available to the
+account, or record a transition for an active cycle. Agents must not pick a
+replacement model or effort themselves. Syntax validation and cached model
+lists do not establish that the provider accepts a model.
+
+## Changing settings in an active cycle
+
+Pinned settings change only through an explicit, recorded transition:
+
+```bash
+node <skill-directory>/scripts/run-review-pass.mjs \
+  --change-reviewer .review-loop-v2/decision-model.md --model <id> [--reasoning <effort>]
+```
+
+The decision file under `.review-loop-v2/` records who authorized the change and
+why. Supply `--model`, `--reasoning`, or both; an omitted setting keeps its
+current value. The runner:
+
+- refuses while a reviewer is running or a report awaits `--assess` and
+  `--resolve`, and outside an active cycle on the same branch and base;
+- refuses `--account`, `--max-passes`, `--final`, and `--scope` changes;
+- records the previous and new settings, sources, status, decision path, and
+  the decision's SHA-256 in `reviewer_transitions`;
+- keeps reports, findings, convergence history, fingerprints, pass numbering,
+  the account store, and the total budget unchanged;
+- returns `no_change` without writing state when the settings already match; and
+- returns a pass candidate to `ready_for_rereview`, because a previous model's
+  pass cannot confirm completion. The next pass uses the new settings.
+
+The completion checkpoint names the settings of the pass that confirmed it.
+
+## Enforcement limits
+
+- Observed settings come from the Codex CLI header. If the CLI stops printing
+  it, the runner records them as unobserved and relies on the provider's error.
+- A running reviewer is detected from its attempt record and process ID. If an
+  interrupted runner's process ID is reused, the transition stays refused until
+  that unrelated process exits.
+- The reviewer sandbox comes from Codex's own configuration. The runner discards
+  a pass when the reviewed target changes, but it does not technically prevent
+  reading local files.
 
 ## Current Codex login
 

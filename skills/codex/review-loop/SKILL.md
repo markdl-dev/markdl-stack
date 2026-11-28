@@ -108,7 +108,8 @@ Give the subagent only:
 If available, tell the subagent to read and use the built-in `review-agent` skill. Do not
 pass the current conversation, previous reports, resolution arguments, deferred ledger, or
 suspected answers. If a fresh reviewer cannot be started, return `BLOCKED`; do not pretend
-the current implementer is independent.
+the current implementer is independent. If the user selected a reviewer model or effort and the subagent cannot
+use it, return `BLOCKED` with the exact error; do not substitute another setting.
 
 Save the subagent's raw result to a temporary file, then record it:
 
