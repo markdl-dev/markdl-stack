@@ -40,10 +40,11 @@ Accept:
 - `--scope full` — review the complete proposed change from the base through the current working state.
 - `--final` — force full scope and require a full-branch completion result.
 - `--max-passes N` — optional user-selected total pass budget (positive integer); no default cap.
+- `--change-reviewer <decision-file> --model <id>` and/or `--reasoning <effort>` — record an authorized reviewer settings change for the active cycle; see [accounts.md](references/accounts.md#changing-settings-in-an-active-cycle).
 
 Reject unknown options and conflicting scope arguments. Never treat option text as shell syntax.
 
-Let the runner select the default; preserve an explicit user account choice.
+Let the runner select the default; preserve an explicit user account choice. Never choose a reviewer model or effort yourself, and never retry with a different one after a failure; only the user selects them. Use `--change-reviewer` only with a decision file recording the user's authorization.
 Read [accounts.md](references/accounts.md) for initial login, account status, storage
 isolation or an account mismatch. The runner pins the selected login across an active
 cycle; later helper calls can omit `--account`. Use the same base throughout.
@@ -127,6 +128,8 @@ Handle runner results:
 - `completion_ready` — do not start another review; complete the existing pass candidate.
 - `convergence_blocked` — write the convergence summary and return the decision to the user.
 - `max_passes_reached` — the user-selected budget is exhausted; ask for a new budget.
+- `reviewer_changed` or `no_change` — a recorded settings transition; continue with the next fresh pass.
+- Exit code 7 with `Codex rejected the reviewer request` or different reported settings — return `BLOCKED` with the exact provider message and requested settings; do not substitute a model or effort.
 - Any error or incompatible active-cycle message — return `BLOCKED` with the exact reason.
 
 Keep the base and reviewed target consistent throughout a cycle:
