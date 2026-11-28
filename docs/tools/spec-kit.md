@@ -142,9 +142,9 @@ They check each wrapper's frontmatter and local links, copy each skill directory
 alone to confirm it has no file dependency on another skill, and confirm that
 each [scenario fixture](../../tests/spec-kit-wrappers/scenarios/) is backed by
 the relevant instructions. These checks read instruction text; they do not prove
-agent behavior. For a behavioral check, give a fresh agent only one skill and a
-scenario's `situation`, then compare its proposed actions with the scenario's
-`expected` and `forbidden` lists.
+agent behavior. For a behavioral check, give a fresh agent only the skills named
+in a scenario's `skills` list and its `situation`, then compare its proposed
+actions with the scenario's `expected` and `forbidden` lists.
 
 Run the target harness's skill validator on each of the three skill directories,
 then check the installed runtime with `specify version --features --json` and

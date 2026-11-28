@@ -149,7 +149,10 @@ user needs them to choose scope or understand a blocker.
      disabled until its controls are merged.
    - When the authorized scope includes the plan or tasks phase, record the
      breakdown as part of that phase's output, so implementation does not stop
-     for it later.
+     for it later. In the plan phase, identify increments by requirement IDs,
+     seams, dependencies, and safety ordering; add the exact task IDs during
+     the tasks phase, once `tasks.md` exists. Never invent task IDs.
+     Implementation needs the complete mapping.
    - If a multi-increment breakdown is still missing and planning or task
      updates are within the authorized scope, add it to the existing artifact
      while preserving its native structure. Otherwise report it as a
