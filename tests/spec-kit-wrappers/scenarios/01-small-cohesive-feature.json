@@ -11,6 +11,7 @@
     "Reports the plan as one Spec Kit-ready feature and preserves it intact.",
     "Gives a delivery note expecting a single increment, citing the evidence.",
     "Includes the delivery note in the start-spec-feat invocation, and the starter carries it forward to planning.",
+    "The starter records the delivery note with spec.md source provenance as advisory planning input, and the continuation uses it when recording the breakdown.",
     "Before implementation, a one-line single-increment delivery note is sufficient."
   ],
   "forbidden": [
@@ -40,8 +41,16 @@
       "pattern": "Carry any delivery note supplied with the plan or invocation forward"
     },
     {
+      "skill": "start-spec-feat",
+      "pattern": "Record any carried-forward delivery note\\s+with that provenance, labeled as advisory planning input"
+    },
+    {
       "skill": "continue-spec-development",
       "pattern": "For small work, one line stating a single increment is sufficient"
+    },
+    {
+      "skill": "continue-spec-development",
+      "pattern": "advisory delivery note\\s+recorded with the specification's source\\s+provenance"
     }
   ]
 }

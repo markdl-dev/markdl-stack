@@ -169,7 +169,9 @@ the main agent synthesizes the final specification.
    headings or requirement IDs, plus the roadmap chunk ID only when one exists.
    Store and report the mapping to the actual native feature directory. Preserve
    template structure and existing roadmap identities; a standalone plan needs
-   only its source-to-feature mapping.
+   only its source-to-feature mapping. Record any carried-forward delivery note
+   with that provenance, labeled as advisory planning input rather than a
+   requirement, so later phases in a fresh context can read it.
 5. Review the resulting `spec.md` against the source inventory for:
    - clear users, scenarios, and outcomes;
    - testable functional requirements and success criteria;

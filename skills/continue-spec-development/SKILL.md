@@ -132,6 +132,8 @@ user needs them to choose scope or understand a blocker.
    `tasks.md` records a proportional delivery breakdown. Feature scope and
    delivery scope are separate: one specification can be delivered through one
    or several pull requests or equivalent reviewable change sets.
+   - Use any advisory delivery note recorded with the specification's source
+     provenance as input; it informs the breakdown but does not replace it.
    - For small work, one line stating a single increment is sufficient.
      Recording that line in `tasks.md` is part of authorized implementation;
      do not stop to ask for it.
