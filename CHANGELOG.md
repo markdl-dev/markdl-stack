@@ -7,35 +7,51 @@ for the update rules.
 
 ## Unreleased
 
+## 0.3.0 - 2026-11-29
+
+Review Loop for Claude is version 2.5.0.
+
 ### Added
 
-- Review Loop for Claude 2.5.0 reports the reviewer account, model, and
-  reasoning effort with the source of each value before every pass, records
-  what Codex reported using, and stops with the provider's exact message when a
-  selected model or effort fails, without choosing another. A new
-  `--change-reviewer` transition records an authorized model or effort change
-  for an active cycle while preserving findings, history, pass numbering, and
-  the total budget; the new reviewer must confirm completion itself. Runner
-  actions share a lock so a transition cannot interleave with a running pass.
-  The Codex skill returns `BLOCKED` instead of substituting a reviewer setting.
-- Repeatable static checks and scenario fixtures for the Spec Kit wrapper
-  skills, with a documented procedure for separate behavioral evaluation.
+- Review Loop for Claude prints and saves the reviewer account, model, and
+  reasoning effort before each pass, with the source of each value. It also
+  records the model and effort Codex reported using. If the provider rejects a
+  selected model or effort, the run stops with the provider's exact message and
+  does not try another setting. A pass is discarded if Codex reports different
+  settings than were requested.
+- `--change-reviewer <decision-file>` with `--model` or `--reasoning` changes
+  the reviewer for an active Review Loop cycle. It records the decision file and
+  its digest, and keeps findings, history, pass numbering, and the total budget.
+  The new reviewer has to confirm completion itself. A shared lock keeps the
+  change from overlapping a running pass.
+- The Codex Review Loop skill returns `BLOCKED` instead of switching to another
+  reviewer setting.
+- Static checks and scenario fixtures for the Spec Kit wrapper skills, plus a
+  documented procedure for separate behavioral evaluation.
 
 ### Changed
 
-- Separated Spec Kit feature scope from pull-request delivery scope. Chunk Plan
-  for Spec Kit adds evidence-based delivery notes without planning tasks; Start
-  Spec Feature preserves existing governance, reports conflicting rules, and
-  uses the installed constitution workflow only for authorized setup; Continue
-  Spec Development confirms a proportional delivery breakdown before
-  implementation, lands safety controls before the effects they guard, and keeps
-  per-increment review separate from feature acceptance.
+- The Spec Kit wrapper skills treat a feature specification and its pull
+  requests as separate decisions. A small feature stays one specification and
+  one pull request. A large cohesive feature can ship in several pull requests,
+  each safe if later ones never land.
+- Chunk Plan for Spec Kit adds an advisory delivery note to each ready plan or
+  roadmap slice, based on evidence in the sources. It does not plan tasks or
+  pull requests.
+- Start Spec Feature keeps existing governance. It reports rules that conflict
+  with the requested work instead of rewriting them, and uses the installed
+  constitution workflow only when setup is explicitly authorized.
+- Continue Spec Development records a delivery breakdown during the plan and
+  tasks phases and requires it before implementation. Safety controls land with
+  or before the effects they guard. Each increment is reviewed separately from
+  acceptance of the whole feature, and a partial pull request does not close
+  the parent issue.
 
 ### Fixed
 
 - Review Loop for Claude now tells the reviewer to ignore local review history
-  for committed-only and uncommitted reviews too; previously only mixed and
-  since-last reviews carried that instruction. It remains an instruction, not a
+  for committed-only and uncommitted reviews too. Before, only mixed and
+  since-last reviews had that instruction. It is still an instruction, not a
   sandbox restriction.
 
 ## 0.2.0 - 2026-11-28
