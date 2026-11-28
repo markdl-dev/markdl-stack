@@ -76,7 +76,9 @@ avoid duplicate entries.
 
 The default uses your normal Codex configuration and login. Model access and
 reasoning levels depend on that account and model. A model error stops the
-review; the runner does not silently choose another model.
+review with the provider's exact message; the runner does not choose another
+model or effort. Before each pass it reports the account, model, and effort with
+the source of each value, then records what Codex reported using.
 
 For a one-off choice:
 
@@ -117,6 +119,7 @@ for profile setup, environment overrides, and migration from earlier versions.
 | `/review-loop --max-passes 6` | Set an optional total pass budget. |
 | `/review-loop --account work` | Use a named profile you have configured. |
 | `/review-loop --model YOUR_MODEL_ID --reasoning high` | Override reviewer settings for a new cycle. |
+| `/review-loop --change-reviewer .review-loop-v2/decision.md --model YOUR_MODEL_ID` | Record an authorized reviewer change for the active cycle. |
 
 For plugin installation, use the qualified command shown above with the same
 arguments.
@@ -165,8 +168,12 @@ Artifacts remain in `.review-loop-v2/` so tested v2 cycles and checkpoints stay
 readable after the public rename. The runner adds that directory to Git's local
 exclude file. Legacy v1 artifacts in `.review-loop/` remain separate.
 
-Account and model overrides stay pinned during an active cycle. Finish the cycle
-before switching them. Native-login mode starts fresh on a later cycle because
+Account and model overrides stay pinned during an active cycle. To change the
+model or effort mid-cycle, record a decision file and use `--change-reviewer`;
+history, findings, and the total pass budget carry over, and the new reviewer
+must confirm completion itself. The account cannot change mid-cycle.
+See [settings transitions](skills/review-loop/references/accounts.md#changing-settings-in-an-active-cycle).
+Native-login mode starts fresh on a later cycle because
 the helper cannot bind a hidden credential-store identity to a checkpoint;
 named profiles support identity-bound reuse.
 

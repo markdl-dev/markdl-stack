@@ -31,7 +31,12 @@ overrides. Save personal defaults outside the repository in
 `~/.config/review-loop/config.json`. See the
 [account and settings guide](../../plugins/claude/review-loop/skills/review-loop/references/accounts.md).
 Model availability is determined by the selected account; an unavailable model
-stops the run.
+stops the run with the provider's exact message and no fallback. The Claude
+runner reports each setting's source before every pass and records the model and
+effort Codex reported. To change the model or effort in an active cycle, use the
+audited `--change-reviewer` transition described in the account guide. The Codex
+skill has no runner settings; it returns `BLOCKED` rather than substituting a
+reviewer setting.
 
 ## Install in Codex
 

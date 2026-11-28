@@ -27,10 +27,24 @@ export function readLocalConfig(env = process.env) {
   if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error(`Review-loop configuration must be an object: ${configPath}`);
   return config;
 }
-export function defaultAccount(env = process.env) {
-  if (env.REVIEW_LOOP_ACCOUNT !== undefined) return validateAccount(env.REVIEW_LOOP_ACCOUNT);
+export const SOURCES = Object.freeze({
+  option: 'command option',
+  activeCycle: 'active review cycle',
+  transition: 'recorded reviewer transition',
+  config: 'local review-loop configuration',
+  builtInAccount: 'built-in default (current Codex login)',
+  provider: 'provider default (unresolved; controlled by Codex CLI configuration)',
+});
+const environmentSource = name => `environment ${name}`;
+export function resolveDefaultAccount(env = process.env) {
+  if (env.REVIEW_LOOP_ACCOUNT !== undefined) return { account: validateAccount(env.REVIEW_LOOP_ACCOUNT), source: environmentSource('REVIEW_LOOP_ACCOUNT') };
   const config = readLocalConfig(env);
-  return config.defaultAccount === undefined ? 'current' : validateAccount(config.defaultAccount);
+  return config.defaultAccount === undefined
+    ? { account: 'current', source: SOURCES.builtInAccount }
+    : { account: validateAccount(config.defaultAccount), source: SOURCES.config };
+}
+export function defaultAccount(env = process.env) {
+  return resolveDefaultAccount(env).account;
 }
 export function validateModel(value) {
   if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._/:+-]{0,127}$/.test(value)) throw new Error('Use a nonempty model ID, not shell syntax.');
@@ -40,11 +54,50 @@ export function validateReasoning(value) {
   if (!['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value)) throw new Error('Reasoning effort must be none, minimal, low, medium, high, or xhigh; support depends on the model.');
   return value;
 }
-export function reviewerSettings(requested = {}, env = process.env) {
+// Resolve each reviewer setting with the source that supplied it. A null value
+// means the runner passes no override, so the Codex CLI's own configuration
+// decides; the runner does not claim to know that value in advance.
+export function resolveReviewerSettings(requested = {}, env = process.env) {
   const config = readLocalConfig(env);
-  const model = requested.model ?? env.REVIEW_LOOP_MODEL ?? config.model ?? null;
-  const reasoningEffort = requested.reasoningEffort ?? env.REVIEW_LOOP_REASONING_EFFORT ?? config.reasoningEffort ?? null;
-  return { model: model === null ? null : validateModel(model), reasoningEffort: reasoningEffort === null ? null : validateReasoning(reasoningEffort) };
+  const pick = (key, envName) => {
+    if (requested[key] !== undefined && requested[key] !== null) return { value: requested[key], source: SOURCES.option };
+    if (env[envName] !== undefined) return { value: env[envName], source: environmentSource(envName) };
+    if (config[key] !== undefined && config[key] !== null) return { value: config[key], source: SOURCES.config };
+    return { value: null, source: SOURCES.provider };
+  };
+  const model = pick('model', 'REVIEW_LOOP_MODEL');
+  const reasoningEffort = pick('reasoningEffort', 'REVIEW_LOOP_REASONING_EFFORT');
+  return {
+    settings: {
+      model: model.value === null ? null : validateModel(model.value),
+      reasoningEffort: reasoningEffort.value === null ? null : validateReasoning(reasoningEffort.value),
+    },
+    sources: { model: model.source, reasoningEffort: reasoningEffort.source },
+  };
+}
+export function reviewerSettings(requested = {}, env = process.env) {
+  return resolveReviewerSettings(requested, env).settings;
+}
+// Read the model and reasoning effort from the first "--------"-delimited
+// session header Codex writes to stderr. Review text is never parsed. Null
+// means the CLI did not report a value, not that it matched the request.
+export function observedReviewerSettings(stderrText) {
+  const lines = String(stderrText).split(/\r?\n/);
+  const start = lines.findIndex(line => line.trim() === '--------');
+  const end = start < 0 ? -1 : lines.findIndex((line, index) => index > start && line.trim() === '--------');
+  const header = end > start ? lines.slice(start + 1, end) : [];
+  const value = label => header.map(line => line.match(new RegExp(`^${label}:[ \\t]*(\\S+)[ \\t]*$`))?.[1]).find(Boolean) ?? null;
+  return { model: value('model'), reasoningEffort: value('reasoning effort'), source: 'Codex CLI session header' };
+}
+// Extract an exact provider error without guessing a replacement setting.
+export function providerFailure(text) {
+  for (const match of String(text).matchAll(/^ERROR:[ \t]*(\{.*\})[ \t]*$/gm)) {
+    try {
+      const error = JSON.parse(match[1])?.error;
+      if (error && typeof error.message === 'string') return { message: error.message, code: typeof error.code === 'string' ? error.code : null };
+    } catch { /* Not a JSON provider error; keep looking. */ }
+  }
+  return null;
 }
 export function modelConfigArgs(settings) {
   const args = [];

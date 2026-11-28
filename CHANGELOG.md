@@ -7,6 +7,20 @@ for the update rules.
 
 ## Unreleased
 
+### Added
+
+- Review Loop for Claude 2.5.0 reports the reviewer account, model, and
+  reasoning effort with the source of each value before every pass, records
+  what Codex reported using, and stops with the provider's exact message when a
+  selected model or effort fails, without choosing another. A new
+  `--change-reviewer` transition records an authorized model or effort change
+  for an active cycle while preserving findings, history, pass numbering, and
+  the total budget; the new reviewer must confirm completion itself. Runner
+  actions share a lock so a transition cannot interleave with a running pass.
+  The Codex skill returns `BLOCKED` instead of substituting a reviewer setting.
+- Repeatable static checks and scenario fixtures for the Spec Kit wrapper
+  skills, with a documented procedure for separate behavioral evaluation.
+
 ### Changed
 
 - Separated Spec Kit feature scope from pull-request delivery scope. Chunk Plan
@@ -17,10 +31,12 @@ for the update rules.
   implementation, lands safety controls before the effects they guard, and keeps
   per-increment review separate from feature acceptance.
 
-### Added
+### Fixed
 
-- Repeatable static checks and scenario fixtures for the Spec Kit wrapper
-  skills, with a documented procedure for separate behavioral evaluation.
+- Review Loop for Claude now tells the reviewer to ignore local review history
+  for committed-only and uncommitted reviews too; previously only mixed and
+  since-last reviews carried that instruction. It remains an instruction, not a
+  sandbox restriction.
 
 ## 0.2.0 - 2026-11-28
 
