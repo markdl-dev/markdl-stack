@@ -49,8 +49,10 @@ When the input passes this test:
 2. Report why it is already bounded and ready.
 3. Identify assumptions, missing exclusions, or decision gates that
    `$start-spec-feat` should capture or clarify.
-4. Provide an exact `$start-spec-feat` or `/start-spec-feat` invocation.
-5. Do not create a multi-feature roadmap unless the user explicitly wants one.
+4. Assess its reviewability and give its delivery note, as described below.
+5. Provide an exact `$start-spec-feat` or `/start-spec-feat` invocation that
+   includes the delivery note's key points, because no roadmap records them.
+6. Do not create a multi-feature roadmap unless the user explicitly wants one.
 
 A cohesive feature may contain several prioritized, independently testable user
 stories. Multiple actors participating in the same outcome, such as a requester
@@ -61,6 +63,43 @@ Chunk the input when it contains multiple independent outcomes, actors,
 lifecycles, clients, release risks, or features that could deliver value at
 different times. If uncertain, prefer explaining the boundary assessment over
 forcing a split.
+
+### Feature Boundaries Versus Delivery Increments
+
+Assess reviewability separately from the feature boundary. A feature is a
+cohesive outcome described by one specification. A delivery increment is an
+independently reviewable, safely mergeable change set, such as one pull request.
+
+- Create separate features only for independently valuable outcomes, distinct
+  lifecycles, or substantially different release risks.
+- Keep a cohesive feature together even when it is too large for one review.
+  Note that it may need several delivery increments instead of splitting the
+  specification.
+- Expect a small cohesive feature to need one delivery increment. Do not propose
+  extra pull requests for it.
+- Existing project delivery rules take precedence over these defaults. Read them
+  in the constitution, `AGENTS.md`, or `CLAUDE.md`; when a rule conflicts with
+  the assessment, follow the rule in the note and report the conflict.
+
+Base the assessment on evidence in the sources: the number of distinct workflows
+or lifecycle transitions, affected systems and integrations, data migration or
+destructive behavior, security or authorization changes, unresolved decisions,
+and unfamiliar dependencies. Cite that evidence. Do not invent line counts,
+effort estimates, or pull-request quotas; report the assessment as unknown when
+the sources do not support a judgment.
+
+Give each ready feature or roadmap slice a short delivery note:
+
+- **Reviewability:** one increment expected, several increments likely, or
+  unknown, with the supporting evidence;
+- **Possible increment seams:** observable boundaries such as a read-only path
+  before a write path, without fixing their final shape;
+- **Safety ordering:** controls that must land with or before any effect they
+  guard, such as authorization, validation, confirmation, or audit for a
+  destructive action.
+
+Keep delivery notes advisory. Do not write tasks, file lists, branch names, or
+pull-request plans; the feature's own `plan.md` and `tasks.md` own those.
 
 ## 3. Build a Coverage Inventory
 
@@ -106,6 +145,7 @@ Each slice must have:
 - dependencies and prerequisite decision gates;
 - observable completion conditions suitable for later specification;
 - source references for its behavior and applicable constraints;
+- a delivery note;
 - current status and an existing native feature-directory mapping, when known.
 
 Roadmap identifiers are stable backlog identities, not reserved Spec Kit feature
@@ -115,7 +155,8 @@ the installed specify workflow choose its own numeric or timestamped directory.
 Keep a slice small enough for one coherent `spec.md`. Split it when it contains
 multiple independently valuable outcomes, unrelated actors, different release
 risks, or a dependency that would block only part of the work. Do not split so
-finely that a slice has no demonstrable result.
+finely that a slice has no demonstrable result. Size alone is a delivery
+concern: record it in the delivery note rather than splitting a cohesive outcome.
 
 Do not place all platform setup first by habit. Introduce infrastructure with
 the earliest behavior that exercises it, except for the smallest foundation
@@ -167,7 +208,7 @@ Use this structure unless the repository has an established equivalent:
 ## Decision Gates
 ## Ordered Feature Backlog
 ### 001 — Feature name
-Outcome / Includes / Excludes / Depends on / Source references / Status
+Outcome / Includes / Excludes / Depends on / Source references / Delivery note / Status
 Native feature directory (when already created)
 ## Dependency View
 ## Cross-Cutting Acceptance Constraints
@@ -190,6 +231,7 @@ The starter records the source-to-feature mapping after native specification.
 For an already-ready input, report:
 
 - the ready feature boundary and why it does not need splitting;
+- its delivery note and supporting evidence;
 - assumptions, missing exclusions, and decision gates;
 - source coverage or conflicts;
 - the exact next invocation, without running it.
@@ -199,6 +241,7 @@ For a chunked input, report:
 - roadmap path or read-only result;
 - number of target-release slices;
 - recommended first slice and why;
+- slices likely to need several delivery increments, with evidence;
 - decision gates and material uncertainties;
 - coverage result and any uncovered source items;
 - whether existing artifacts were changed;
@@ -208,6 +251,9 @@ For a chunked input, report:
 
 - Do not turn a complete product plan into one giant specification.
 - Do not split an already cohesive feature just to produce a backlog.
+- Do not split a specification only to make pull requests smaller; record the
+  expected delivery increments instead.
+- Do not invent size or effort estimates to justify a boundary.
 - Do not equate ADR or document boundaries with feature boundaries.
 - Do not require plans to be written as ADRs.
 - Do not start the first feature automatically.

@@ -8,6 +8,7 @@ skills/codex/<name>/    Standalone Codex-specific skills
 plugins/claude/<name>/  Claude plugin packages
 plugins/codex/<name>/   Codex plugin packages
 docs/                  Adoption, workflow, and source notes
+tests/                 Repository checks that span several tools
 ```
 
 Keep each skill or plugin self-contained. Shared instructions belong in the

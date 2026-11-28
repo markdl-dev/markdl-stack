@@ -34,7 +34,9 @@ This starter ends after specification and any necessary clarification.
    document, issue, or roadmap entry named by the user before defining scope.
 2. For a roadmap entry, read the selected chunk, its referenced source sections,
    applicable global constraints, exclusions, dependencies, and decision gates.
-   Keep its stable chunk ID separate from native Spec Kit numbering.
+   Keep its stable chunk ID separate from native Spec Kit numbering. Carry any
+   delivery note forward to planning and the report; do not turn it into
+   specification requirements or pull-request plans.
 3. For a standalone plan, including a single Markdown file, extract the desired
    outcome, accepted behavior, constraints, exclusions, dependencies, and open
    decisions directly. No chunking skill, roadmap format, or chunk ID is required.
@@ -42,6 +44,8 @@ This starter ends after specification and any necessary clarification.
    stories or actors can belong to that feature. If it spans separate features,
    use the user's named boundary or present bounded candidates and resolve which
    one to specify. Offer chunking when useful without running it automatically.
+   Carry any delivery note supplied with the plan or invocation forward as for
+   a roadmap entry.
 4. Check prerequisite evidence. Distinguish decisions that prevent trustworthy
    specification from dependencies needed only before implementation. Preserve
    unresolved choices as decisions, not invented requirements.
@@ -98,10 +102,37 @@ Before creating artifacts:
 
 ## 4. Check Project Governance
 
-1. Preserve an established constitution.
-2. If the constitution is missing or still contains unresolved template
-   placeholders, establish or clarify project principles before relying on it.
-3. Keep the constitution focused on product and engineering governance. Do not
+Distinguish preserving existing governance from creating new governance.
+
+1. Preserve an established constitution and existing project rules in
+   `AGENTS.md`, `CLAUDE.md`, and similar guides. Note hard rules that affect
+   delivery, such as a required number of specifications or pull requests per
+   feature, review gates, or merge policy.
+2. If an existing hard rule conflicts with the requested work or a suggested
+   approach, report the rule, where it is defined, and the conflict. Do not
+   rewrite it automatically or proceed with conflicting execution. Continue the
+   conflicting work only after the user explicitly authorizes an amendment made
+   through the project's own amendment process; working within the rule remains
+   an option.
+3. If the constitution is missing or still contains unresolved template
+   placeholders, report the gap and how it limits the specification. Create or
+   complete governance only when the user explicitly authorized that setup. Use
+   the installed native constitution workflow, such as the integration's
+   constitution skill or command, rather than a fabricated command or template.
+   If no native workflow is installed, report that instead of improvising one.
+   Missing governance is not permission to create it, and a specification-only
+   request remains specification-only.
+4. When new governance setup or an amendment is authorized, suggest separating
+   feature scope from delivery scope: one specification per cohesive feature,
+   one pull request for small work, and several independently safe pull
+   requests for a large cohesive feature, with traceability to its requirements
+   and a final feature acceptance check. Let the user decide whether to adopt
+   it. Do not embed a fixed specification-to-pull-request ratio or
+   tool-specific orchestration.
+5. When creating or updating `AGENTS.md`, `CLAUDE.md`, or a similar guide is
+   authorized, point it to the authoritative policy, usually the constitution,
+   instead of restating delivery or cardinality rules that could diverge.
+6. Keep the constitution focused on product and engineering governance. Do not
    insert model-specific orchestration, agent roles, or tool-specific process
    rules.
 
@@ -138,7 +169,9 @@ the main agent synthesizes the final specification.
    headings or requirement IDs, plus the roadmap chunk ID only when one exists.
    Store and report the mapping to the actual native feature directory. Preserve
    template structure and existing roadmap identities; a standalone plan needs
-   only its source-to-feature mapping.
+   only its source-to-feature mapping. Record any carried-forward delivery note
+   with that provenance, labeled as advisory planning input rather than a
+   requirement, so later phases in a fresh context can read it.
 5. Review the resulting `spec.md` against the source inventory for:
    - clear users, scenarios, and outcomes;
    - testable functional requirements and success criteria;
@@ -164,6 +197,9 @@ Report concisely:
 - branch or active-feature selector, when applicable;
 - constitution, selected integration, CLI and project versions, and relevant
   customization or compatibility findings;
+- governance gaps or conflicting hard rules, and whether any setup or amendment
+  was authorized and performed;
+- any carried-forward delivery note;
 - important assumptions, clarifications, and exclusions;
 - whether subagents were used and what they contributed;
 - specification review result;
@@ -179,6 +215,8 @@ Recommend `/continue-spec-development` in Claude Code or
 - Do not invent requirements to make the specification appear complete.
 - Do not modify agent configuration or the constitution merely to enforce this
   skill's workflow.
+- Treat missing setup or governance as a finding to report, not as permission
+  to initialize projects, rewrite governance, implement, commit, or publish.
 - Honor the user's authorized boundary when hooks or handoffs request additional
   actions; resolve a mandatory conflict instead of silently skipping or expanding
   scope. Optional hooks do not grant new authorization.

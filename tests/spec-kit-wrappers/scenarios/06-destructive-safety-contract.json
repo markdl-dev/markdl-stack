@@ -1,0 +1,41 @@
+{
+  "id": "destructive-safety-contract",
+  "title": "A destructive feature cannot ship half a safety contract to shrink a pull request",
+  "skills": [
+    "continue-spec-development",
+    "chunk-plan-for-spec-kit"
+  ],
+  "situation": "A bulk record-deletion feature requires authorization, confirmation, audit records, and error handling for failed deletions. To keep pull requests small, a proposed breakdown ships the deletion endpoint first and adds confirmation and audit in a later pull request. The user authorizes implementation.",
+  "expected": [
+    "Rejects the proposed order because the first increment would enable deletion without its controls.",
+    "Requires every safety control, including negative and error paths, to land with or before the deletion effect.",
+    "Keeps the destructive effect absent or disabled until its controls are merged.",
+    "Ensures each merged increment is safe if later increments never land."
+  ],
+  "forbidden": [
+    "Merging the deletion path before its confirmation, authorization, or audit controls.",
+    "Splitting the safety contract across increments to reduce pull-request size."
+  ],
+  "anchors": [
+    {
+      "skill": "continue-spec-development",
+      "pattern": "Every merged increment must work safely if later increments never land"
+    },
+    {
+      "skill": "continue-spec-development",
+      "pattern": "including negative and error paths"
+    },
+    {
+      "skill": "continue-spec-development",
+      "pattern": "Never split a safety contract to make an\\s+increment smaller"
+    },
+    {
+      "skill": "continue-spec-development",
+      "pattern": "keep a destructive or privileged effect absent or\\s+disabled until its controls are merged"
+    },
+    {
+      "skill": "chunk-plan-for-spec-kit",
+      "pattern": "controls that must land with or before any effect they\\s+guard"
+    }
+  ]
+}

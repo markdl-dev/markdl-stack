@@ -18,6 +18,18 @@ for the update rules.
   the total budget; the new reviewer must confirm completion itself. Runner
   actions share a lock so a transition cannot interleave with a running pass.
   The Codex skill returns `BLOCKED` instead of substituting a reviewer setting.
+- Repeatable static checks and scenario fixtures for the Spec Kit wrapper
+  skills, with a documented procedure for separate behavioral evaluation.
+
+### Changed
+
+- Separated Spec Kit feature scope from pull-request delivery scope. Chunk Plan
+  for Spec Kit adds evidence-based delivery notes without planning tasks; Start
+  Spec Feature preserves existing governance, reports conflicting rules, and
+  uses the installed constitution workflow only for authorized setup; Continue
+  Spec Development confirms a proportional delivery breakdown before
+  implementation, lands safety controls before the effects they guard, and keeps
+  per-increment review separate from feature acceptance.
 
 ### Fixed
 
