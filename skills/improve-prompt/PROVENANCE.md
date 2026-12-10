@@ -10,13 +10,10 @@
 
 ## Sources and changes
 
-The original workflow uses Mark DL's AI-Assisted Development Prompting Guide.
-That guide's source notes credit ZTM's Understand AI-Assisted Software
-Development (prompt anatomy, specificity, examples, decomposition, roles, and
-context), Claude Code Bootcamp (behavioral specifications, contract ownership,
-audit evidence, corrections, and handoffs), and Claude Code for DevOps
-(operational scope, evidence, and recovery). The shared guide is original,
-task-oriented guidance; private course notes and transcripts are not bundled.
+The original workflow uses Mark DL's personal AI-Assisted Development Prompting
+Guide and notes on prompt structure, context, scope, verification, and handoffs.
+The bundled guide expresses that guidance for this skill. Private notes and
+transcripts are not bundled.
 
 The steerability review used a transcript supplied by Mark DL on 2026-12-10,
 attributed to Matt on Anthropic's user research team. The original publication
@@ -54,6 +51,17 @@ with a pointer to that guide. Keep private configuration out of Git and packages
 the public package works with only its bundled guide.
 
 ## Updating and validation
+
+The 2026-12-11 follow-up addresses fresh-session comparison findings: separate
+prompt-only and draft-only output from the normal approval branch; explicitly
+check personal guide configuration; review added requirements for source support;
+and match verification requests to evidence the proposed check can establish.
+
+Fresh Codex and Claude CLI checks exercised the seven draft scenarios below,
+plus clean-package cases. A targeted follow-up confirmed direct guide lookup
+through skill symlinks on both harnesses and fallback without personal
+configuration. These checks cover draft behavior and reference loading, not
+execution after approval or statistical reliability across repeated sessions.
 
 Edit the repository copy and retain complete relative references. Review sources
 before importing new guidance; a conceptual credit does not grant permission

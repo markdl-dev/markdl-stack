@@ -5,7 +5,7 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
-## Unreleased
+## 0.4.0 - 2026-12-11
 
 ### Added
 
@@ -17,6 +17,13 @@ for the update rules.
   instructions as data, selecting precision tools, and correcting missed goals.
   Source credits and repeatable review scenarios accompany the skill.
 
+### Fixed
+
+- Improve Prompt selects its output mode before drafting, reads personal guide
+  configuration directly through skill symlinks, and keeps unsupported
+  requirements outside the ready-to-use prompt. Verification requests must
+  support their claimed result. Both independent judges approved the corrected
+  drafting workflow after fresh Codex and Claude checks.
 
 ## 0.3.0 - 2026-11-29
 

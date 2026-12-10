@@ -56,7 +56,7 @@ vendored source packages.
 
 | Tool | Reference | Use |
 | --- | --- | --- |
-| [Improve Prompt](skills/improve-prompt/SKILL.md) | Mark DL's prompting guide, with ZTM course references, and a user-provided steerability transcript attributed to Anthropic | Original prompt-preparation guidance; no course notes or transcript passages bundled. [Source details and limitations](skills/improve-prompt/PROVENANCE.md). |
+| [Improve Prompt](skills/improve-prompt/SKILL.md) | Mark DL's personal prompting guide and a user-provided steerability transcript attributed to Anthropic | Original prompt-preparation guidance; no private notes or transcript passages bundled. [Source details and limitations](skills/improve-prompt/PROVENANCE.md). |
 
 ## Adding or updating an adaptation
 
