@@ -1,7 +1,7 @@
 {
   "name": "review-loop",
   "description": "Independent Codex reviews for Claude Code with persistent finding identities, progress checks, and cycle stops that require a user decision.",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "author": {
     "name": "Mark DL"
   }

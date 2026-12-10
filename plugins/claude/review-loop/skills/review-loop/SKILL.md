@@ -182,8 +182,12 @@ omits its artifact or transition, return `BLOCKED`; do not guess.
 ## Phase 4: Continue or Complete
 
 - On `READY_FOR_REREVIEW`, rerun all relevant checks, then start the next fresh Codex pass with the same invocation scope. The runner pins the active cycle even when `auto` was requested.
-- On `BLOCKED` or `convergence_blocked`, stop and present the exact decision or failure.
-  For convergence, follow the summary and decision procedure in the convergence policy.
+- On `BLOCKED`, stop and present the exact decision or failure. Record the resolution
+  with `--status blocked` before applying the user's answer: the runner starts the next
+  pass only once the reviewed files differ from the recorded blocked state, and
+  `--resume` refuses anything but a convergence stop.
+- On `convergence_blocked`, stop and present the decision; follow the summary and
+  decision procedure in the convergence policy.
   Only after an explicit user decision, save `.review-loop-v2/decision-N.md` and run
   `node <skill-directory>/scripts/run-review-pass.mjs --resume .review-loop-v2/decision-N.md`.
   Then run a fresh pass; history remains and convergence checks apply again.

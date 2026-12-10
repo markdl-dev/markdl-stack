@@ -5,6 +5,18 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.4.1 - 2026-12-11
+
+Review Loop for Claude is version 2.5.1.
+
+### Fixed
+
+- Separate ordinary blocked reviews from convergence stops in Claude Review
+  Loop instructions. Record an ordinary blocked resolution before applying the
+  user's answer so its baseline captures the blocked state. A subsequent pass
+  requires a changed review target; decision-file resume remains reserved for
+  convergence stops. Runner behavior is unchanged.
+
 ## 0.4.0 - 2026-12-11
 
 ### Added
