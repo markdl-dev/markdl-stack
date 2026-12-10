@@ -18,5 +18,6 @@ coverage/
 # Private planning, scratch files, and local review state.
 /.local/
 /docs/drafts/
+/skills/improve-prompt/.local/
 /.review-loop/
 /.review-loop-v2/

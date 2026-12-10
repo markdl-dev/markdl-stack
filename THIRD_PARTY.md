@@ -49,6 +49,15 @@ This index identifies the source; current installation instructions stay upstrea
 The [adaptation audit](docs/adaptation-audit.md) records which installed catalog
 entries differ from upstream and why they are included or remain external.
 
+## References informing original skills
+
+These are conceptual credits, not additional skill distributions to install or
+vendored source packages.
+
+| Tool | Reference | Use |
+| --- | --- | --- |
+| [Improve Prompt](skills/improve-prompt/SKILL.md) | Mark DL's prompting guide, with ZTM course references, and a user-provided steerability transcript attributed to Anthropic | Original prompt-preparation guidance; no course notes or transcript passages bundled. [Source details and limitations](skills/improve-prompt/PROVENANCE.md). |
+
 ## Adding or updating an adaptation
 
 Read the author's actual source and license. Record the original author,

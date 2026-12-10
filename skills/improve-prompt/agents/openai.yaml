@@ -1,0 +1,6 @@
+interface:
+  display_name: "Improve Prompt"
+  short_description: "Refine general and Spec Kit prompts for approval"
+  default_prompt: "Use $improve-prompt to improve this idea or draft, show me the revised prompt, and ask before using it."
+policy:
+  allow_implicit_invocation: false

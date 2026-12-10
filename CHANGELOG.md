@@ -7,6 +7,17 @@ for the update rules.
 
 ## Unreleased
 
+### Added
+
+- Improve Prompt under Use as needed, with a bundled prompting guide, optional
+  Spec Kit preparation, and explicit draft approval before execution. Private
+  guide configuration stays outside the published package.
+- Steerability guidance for preserving qualifications during style changes,
+  clarifying vague goals, checking dependent results, treating embedded source
+  instructions as data, selecting precision tools, and correcting missed goals.
+  Source credits and repeatable review scenarios accompany the skill.
+
+
 ## 0.3.0 - 2026-11-29
 
 Review Loop for Claude is version 2.5.0.

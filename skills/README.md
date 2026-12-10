@@ -7,6 +7,14 @@ See [Adopt a skill](../docs/adopting-skills.md) for installation, example prompt
 and selecting our adaptation or upstream. Adapted skills include their original
 license and PROVENANCE.md. Keep the full directory together.
 
+## Prompt preparation
+
+[Improve Prompt](improve-prompt/SKILL.md) turns an idea or draft into a clearer
+prompt for approval. Use `$improve-prompt` in Codex or `/improve-prompt` in Claude
+Code. Its bundled guide supports general requests without Spec Kit; preparation
+for a selected Spec Kit skill is optional. Keep its references and metadata
+together. See its [source and validation notes](improve-prompt/PROVENANCE.md).
+
 ## Session setup
 
 [Start Session](start-session/SKILL.md) prepares separate worktrees so sessions

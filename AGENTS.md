@@ -65,6 +65,9 @@ Review Loop for Codex, and Simplify. Keep that table alphabetical, including
 future review tools, and explain each tool's scope in its description.
 Keep session retrospectives such as Retro in Use as needed, with tools listed
 alphabetically.
+Keep Improve Prompt in Use as needed. Its complete package includes a portable
+prompting guide and conditional Spec Kit guidance; private guide configuration
+stays ignored. Follow its SKILL.md for prompt preparation and execution approval.
 Keep Start Session in Use as needed. Its shared package is harness-neutral;
 project remotes, ticket sites, and service tools belong in a local adapter.
 Describe it as preparation for parallel ticket work, with a separate Git worktree
