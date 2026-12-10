@@ -81,7 +81,7 @@ Get a session ready, try an idea, reflect on the work, or edit prose.
 
 | Name | Trigger / usage | Description | Type | Author / source |
 | --- | --- | --- | --- | --- |
-| [Improve Prompt](skills/improve-prompt/SKILL.md) | `/improve-prompt` (Claude); `$improve-prompt` (Codex) | Turn an idea or draft into a clearer prompt for approval. General requests work standalone; Spec Kit preparation is optional. | Skill | Mark DL; [guidance credits](skills/improve-prompt/PROVENANCE.md) |
+| [Improve Prompt](skills/improve-prompt/SKILL.md) | `/improve-prompt` | Turn a rough idea or draft into a clear prompt, then review it before use. Works for everyday tasks and Spec Kit. | Skill | Mark DL; [guidance credits](skills/improve-prompt/PROVENANCE.md) |
 | [Prototype](https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md) | `/prototype` | Explore a design question with a throwaway prototype. | Skill | [Matt Pocock](https://github.com/mattpocock/skills) |
 | [Retro](https://github.com/mattpocock/skills/blob/main/skills/engineering/retro/SKILL.md) | `/retro` | After a coding session, identify useful improvements to instructions, automated checks, and tool use. | External skill | [Matt Pocock](https://github.com/mattpocock/skills) |
 | [Spec Kit](docs/tools/spec-kit.md) | `/speckit.specify`, `/speckit.plan`, `/speckit.tasks`, etc. | Develop features through specifications, plans, and tasks. | External tool | [GitHub](https://github.com/github/spec-kit) |
