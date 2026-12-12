@@ -5,7 +5,7 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
-## Unreleased
+## 0.5.0 - 2026-12-13
 
 ### Changed
 
@@ -16,7 +16,17 @@ for the update rules.
 
 ### Added
 
-- Project-local Improve Prompt verifier with isolated Codex drives, retained responses and traces, offline helper tests, and required semantic review. It is scoped to public Improve Prompt snapshots; native Claude, hidden-guide, approval-continuation, whole-stack, and full-conversation copy-only conformance are not verified.
+- Project-local Improve Prompt verifier with isolated Codex drives, retained
+  responses and traces, offline helper tests, and required semantic review. It
+  covers public Improve Prompt snapshots, not native Claude, hidden guides,
+  approval continuation, the whole stack, or full-conversation copy-only behavior.
+- Release-metadata checks for version consistency and dated, numbered changelog
+  sections.
+
+### Fixed
+
+- Removed the Unreleased section and the contributor and agent instructions that
+  recreated it. Published changes now require a new numbered collection release.
 
 ## 0.4.1 - 2026-12-11
 

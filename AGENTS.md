@@ -332,10 +332,13 @@ inspect its target with `readlink`.
 ## Git and publishing
 
 Follow CONTRIBUTING.md's versioning rules. VERSION owns the collection version;
-plugin manifests own component versions. Add user-visible changes to
-CHANGELOG.md under Unreleased, and update provenance when adapting upstream
-material. Preparing a release moves entries into a dated version section and
-updates VERSION; do not create release tags or publish without authorization.
+plugin manifests own component versions. Publish each user-visible batch as a
+new numbered collection release, with matching VERSION, README version, and a
+dated CHANGELOG.md section. Do not create or recreate an Unreleased section,
+even an empty one, or append new changes to an already published version. Keep
+work-in-progress notes outside the committed changelog. Update provenance when
+adapting upstream material. Run the release-metadata check documented in
+CONTRIBUTING.md. Do not create release tags or publish without authorization.
 
 Keep commits focused and reviewable. Do not commit generated caches, dependency
 directories, environment files, credentials, or local harness state. Review

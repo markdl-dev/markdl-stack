@@ -90,21 +90,32 @@ Shared and standalone skills use the collection version and Git commit; keep
 skill frontmatter focused on supported harness fields. Plugins keep their own
 manifest versions and can change independently of the collection.
 
-Record each user-visible change under Unreleased in [CHANGELOG.md](CHANGELOG.md).
-Use Added, Changed, Fixed, or Removed as needed, describing behavior rather than
-individual file edits. Update provenance too when an adaptation changes.
+Publish each user-visible batch as a new numbered collection release. Record its
+changes under a dated version heading in [CHANGELOG.md](CHANGELOG.md), using Added,
+Changed, Fixed, or Removed as needed. Describe behavior rather than individual
+file edits, and update provenance when an adaptation changes.
+
+Do not create or recreate an Unreleased section, even an empty one. Keep
+work-in-progress notes outside the committed changelog. Do not append new changes
+to an already published version.
 
 - Patch: compatible corrections to instructions, scripts, metadata, or setup.
 - Minor: new skills or compatible capabilities.
 - Major: incompatible installation, invocation, or workflow changes after 1.0.
   Before 1.0, use a minor bump for breaking changes and describe migration steps.
 
-When preparing a collection release, choose the next version, update VERSION,
-update the displayed README version, and move Unreleased entries into a dated
-version section. Start a fresh
-Unreleased section. Update a plugin's manifest version only when that package
-changes; use the same compatibility rules. Include component versions in the
-collection changelog when relevant.
+When preparing a collection release, choose an unused next version, update
+VERSION and the displayed README version, and add a dated section for that
+version at the top of the changelog. Every changelog release heading must have
+the form `## <version> - YYYY-MM-DD`; do not add a placeholder section afterward.
+Update a plugin's manifest version only when that package changes, using the same
+compatibility rules. Include component versions in the collection changelog when
+relevant.
+
+Run `node --test tests/release-metadata/check-release-metadata.test.mjs` before
+committing release metadata. This check uses Node.js without external packages.
+It verifies VERSION, the README version, and the newest changelog heading agree,
+and rejects changelog headings without a dated version.
 
 Validate affected tools, check links and version consistency, and review the
 diff before committing. Release tags use `v<collection-version>`; create tags
