@@ -5,6 +5,19 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## Unreleased
+
+### Changed
+
+- Improve Prompt clarifies wording without adding deliverables, source restrictions,
+  or reporting rules. It also preserves stated preferences for critique,
+  recommendations, questions, and progress updates. Draft modes and execution
+  approval rules are unchanged.
+
+### Added
+
+- Project-local Improve Prompt verifier with isolated Codex drives, retained responses and traces, offline helper tests, and required semantic review. It is scoped to public Improve Prompt snapshots; native Claude, hidden-guide, approval-continuation, whole-stack, and full-conversation copy-only conformance are not verified.
+
 ## 0.4.1 - 2026-12-11
 
 Review Loop for Claude is version 2.5.1.

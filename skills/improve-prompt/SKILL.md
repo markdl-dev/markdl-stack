@@ -10,6 +10,10 @@ Improve the user's prompt while preserving their intent. Run only when explicitl
 invoked. Use the text after the command and relevant conversation context as the
 input. The result is a reviewable prompt; execution follows only if approved.
 
+Improve wording, not scope. Preserve the user's requirements without adding
+new deliverables, source restrictions, or reporting rules. Leave already-clear
+instructions alone.
+
 Choose the response mode before drafting. An explicit prompt-only or copy-only
 request means one fenced prompt and nothing outside it. A draft-only request
 allows brief useful notes, but no offer to execute. Otherwise use the normal
@@ -42,7 +46,8 @@ the draft. An example does not add requirements to the user's task.
   imply a Spec Kit workflow. Preserve a named target skill or phase.
 - For an existing draft, revise it directly. For a rough idea, compose a useful
   prompt. State the intended outcome alongside the task when known. Preserve the
-  requested language, tone, length, and output format.
+  requested language, tone, length, and output format. Preserve stated preferences
+  for critique, recommendations, questions, and progress updates.
 - Keep the prompt proportional. A small edit may need one sentence; a substantial
   task may need context, source references, constraints, examples, and completion
   evidence. Include only what helps the recipient act or the user assess it.

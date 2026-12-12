@@ -104,6 +104,50 @@ The outcome is `clean`, `changed`, or `blocked`, with feature coverage and
 evidence. An unreachable feature needs its attempted route and concrete unmet
 prerequisite; it is not a verified success.
 
+## This repository: Improve Prompt verification
+
+The project-local [Verify Improve Prompt](../../.agents/skills/verify-improve-prompt/SKILL.md)
+checks only `skills/improve-prompt/`. Invoke `$verify-improve-prompt` in Codex or
+`/verify-improve-prompt` in Claude from this repository. Both resolve to the same
+canonical `.agents/skills/verify-improve-prompt/` package; this is not a global
+installation or a stack-wide verifier.
+
+Requirements: Python 3.9+, Git, an existing Codex ChatGPT login, explicit approval
+for bounded model requests, a fresh quota check, and authorized model and effort
+settings. The helper never logs in, switches accounts, or falls back to API billing.
+It records the selected checkout and drives a public skill snapshot in a disposable
+workspace outside the checkout. Hidden personal guides are excluded.
+
+Follow the skill's launch, doctor, drive, semantic review, and cleanup instructions.
+Each live attempt retains the real request, final response, tool/event trace, and
+bound result record after cleanup. Mechanical checks never constitute a semantic
+pass: a reviewer must inspect the request, response, and tool trace. Offline
+fixtures test the helper, not Improve Prompt behavior.
+
+The verifier establishes only the scope recorded for each reviewed attempt. Creation
+included a real no-execution/approval-boundary drive, but later 12-case comparisons
+also found product failures. Treat those failures as product results, not as evidence
+that the verifier or the skill has passed overall. Do not claim skill-wide success
+from a passing case or a finite comparison.
+
+This verifier does not cover native Claude behavior, hidden-guide integration,
+same-thread approval continuation, the whole stack, or full-conversation copy-only
+conformance. Output-mode checks apply to the saved final answer; Codex can emit an
+earlier skill-use message, so a final-answer pass is narrower than conversation-wide
+copy-only behavior. Product changes need separate authorization and comparisons
+against the same inputs. Keep raw evidence and machine-specific notes outside the
+repository.
+
+For a before-and-after comparison, freeze the baseline before editing the product.
+Use separate runs against the baseline and candidate checkouts with the same case
+catalog, model, and effort. Cover affected mapped features, record reviewed verdicts
+and reasons for both versions, and report untested routes. A passing finite sample is
+not a reliability guarantee.
+
+Later per-skill verifiers can use this package as a pattern. A future stack-wide entry
+point should select and aggregate their results rather than duplicate their cases; no
+coordinator, scheduler, or automatic model-running workflow is added here.
+
 ## When setup is incomplete
 
 If a command is missing from the skill list, check its installation target and
