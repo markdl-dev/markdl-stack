@@ -7,25 +7,22 @@ for the update rules.
 
 ## 0.6.0 - 2026-12-21
 
-Review Loop for Claude is version 2.6.0.
-
 ### Changed
 
-- On macOS with `/usr/bin/sandbox-exec`, Review Loop for Claude and Codex
-  accepts `--file` for an existing report. Save pasted feedback in a separate
-  directory outside the repository first.
-- Before making edits, the implementer gets a fresh review, compares it with
-  the supplied report, and combines duplicate findings while keeping their
-  source IDs. A fresh reviewer checks the fixes.
-- The runners check the original file's identity and contents on each pass.
-  They keep file metadata rather than a copy of the report. Reviewers cannot
-  read the feedback directory or `.review-loop-v2/` through the sandbox.
-- Ordinary reviews and Claude's standalone Resolve Review still work without
-  supplied-feedback mode.
+- Review Loop for Claude Code and Codex now starts with an independent code
+  review even when you supply an existing report. Before editing, it compares
+  both sets of findings and combines duplicates while preserving their source
+  IDs. A fresh reviewer checks the fixes.
+- When you use `--file`, keep the original report in a separate directory
+  outside the repository. Reviewers cannot read that directory. Review Loop
+  stops if the report changes or goes missing.
 
-### Added
+**Compatibility:** [Starting from supplied feedback](docs/tools/review-loop.md#start-from-supplied-feedback)
+now requires macOS with `/usr/bin/sandbox-exec` and the Codex CLI. Reviews
+without a supplied report are unchanged.
 
-- Runner tests for input changes, reviewer isolation, and confirmation passes.
+The Codex skill uses the collection version (0.6.0). The Claude Code plugin
+is version 2.6.0.
 
 ## 0.5.0 - 2026-12-13
 
