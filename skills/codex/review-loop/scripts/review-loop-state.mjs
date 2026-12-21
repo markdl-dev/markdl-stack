@@ -4,17 +4,22 @@ import { assess, finish, resume, stopResult } from "./convergence.mjs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import {
+  closeSync,
+  constants,
   existsSync,
+  fstatSync,
   lstatSync,
   mkdirSync,
+  openSync,
   readFileSync,
   readdirSync,
   readlinkSync,
+  realpathSync,
   renameSync,
   statSync,
   writeFileSync,
 } from "node:fs";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, join, parse, relative, resolve, sep } from "node:path";
 
 const VALID_SCOPES = new Set(["auto", "full", "uncommitted", "since-last"]);
 const ACTIVE_STATUSES = new Set([
@@ -352,6 +357,90 @@ function readableFile(path, label) {
   return content;
 }
 
+function rejectSymlinkedFeedbackComponents(absolute) {
+  const root = parse(absolute).root;
+  let current = root;
+  try {
+    if (lstatSync(current).isSymbolicLink()) fail("Supplied feedback path must not contain symbolic links.", 2);
+    for (const component of relative(root, absolute).split(sep)) {
+      if (!component) continue;
+      current = join(current, component);
+      if (lstatSync(current).isSymbolicLink()) fail("Supplied feedback path must not contain symbolic links.", 2);
+    }
+  } catch {
+    fail("Supplied feedback is not a readable regular file.", 2);
+  }
+}
+
+function suppliedFeedbackIdentity(path) {
+  const absolute = resolve(repoRoot, path);
+  rejectSymlinkedFeedbackComponents(absolute);
+  let canonical;
+  try { canonical = realpathSync(absolute); }
+  catch { fail("Supplied feedback is not a readable regular file.", 2); }
+  const repoCanonical = realpathSync(repoRoot);
+  const outside = relative(repoCanonical, canonical);
+  if (!outside || (!outside.startsWith(`..${sep}`) && outside !== "..")) {
+    fail("Supplied feedback must be outside the repository so the reviewer cannot receive it in the target.", 2);
+  }
+  const parent = dirname(canonical);
+  const parentToRepo = relative(parent, repoCanonical);
+  if (parentToRepo === "" || (!parentToRepo.startsWith(`..${sep}`) && parentToRepo !== "..")) {
+    fail("Supplied feedback parent must not cover the repository.", 2);
+  }
+  let fd;
+  try { fd = openSync(canonical, constants.O_RDONLY | constants.O_NOFOLLOW); }
+  catch { fail("Supplied feedback is not a safe regular file.", 2); }
+  try {
+    const stats = fstatSync(fd);
+    if (!stats.isFile() || stats.nlink !== 1) fail("Supplied feedback must be an unlinked regular file outside the repository.", 2);
+    const bytes = readFileSync(fd);
+    if (bytes.length === 0) fail("Supplied feedback is empty.", 2);
+    return {
+      version: 2,
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+      bytes: bytes.length,
+      canonical_path_sha256: createHash("sha256").update(canonical).digest("hex"),
+      device: stats.dev,
+      inode: stats.ino,
+      phase: "pending_independent_review",
+    };
+  } finally { closeSync(fd); }
+}
+
+function sameSuppliedFeedback(saved, current) {
+  return saved && current &&
+    saved.sha256 === current.sha256 && saved.bytes === current.bytes &&
+    saved.canonical_path_sha256 === current.canonical_path_sha256 &&
+    saved.device === current.device && saved.inode === current.inode;
+}
+
+function requireSameSuppliedFeedback(saved, path, action) {
+  if (!saved) return null;
+  if (!path) fail(`Provide the same supplied feedback file before ${action}.`, 6);
+  const current = suppliedFeedbackIdentity(path);
+  if (!sameSuppliedFeedback(saved, current)) {
+    fail("The supplied feedback sealed identity changed; stop before accepting or assessing the pass.", 6);
+  }
+  return current;
+}
+
+function reviewerSandboxProfile(path) {
+  if (process.platform !== "darwin" || !existsSync("/usr/bin/sandbox-exec")) {
+    fail("Supplied feedback requires macOS sandbox-exec reviewer isolation; it is unavailable.", 6);
+  }
+  const feedbackParent = dirname(realpathSync(resolve(repoRoot, path)));
+  const quote = value => JSON.stringify(value);
+  return [
+    "(version 1)",
+    "(allow default)",
+    `(deny file-read* (subpath ${quote(feedbackParent)}))`,
+    `(deny file-read* (subpath ${quote(loopDir)}))`,
+    `(deny file-write* (subpath ${quote(repoRoot)}))`,
+    `(deny file-write* (subpath ${quote(feedbackParent)}))`,
+  ].join(" ");
+}
+
 function padPass(pass) {
   return String(pass).padStart(2, "0");
 }
@@ -510,7 +599,7 @@ function completionResult(entry, fromCheckpoint = false) {
 
 function prepare(args) {
   const options = optionParser(args, {
-    values: ["--base", "--scope", "--max-passes", "--initial-report"],
+    values: ["--base", "--scope", "--max-passes", "--initial-report", "--feedback-file"],
     booleans: ["--final", "--dry-run"],
     positionalBase: true,
   });
@@ -527,6 +616,9 @@ function prepare(args) {
     : parsePositiveInteger(options["--max-passes"], "--max-passes");
   const base = detectBase(options["--base"]);
   let context = repositoryContext(base);
+  const suppliedFeedback = options["--feedback-file"] === undefined
+    ? null
+    : suppliedFeedbackIdentity(options["--feedback-file"]);
 
   if (state.status === "convergence_blocked") { emit(stopResult(state)); return; }
   const stateContextChanged = state.branch && (
@@ -580,6 +672,7 @@ function prepare(args) {
     );
   }
   if (state.status === "review_ready") {
+    requireSameSuppliedFeedback(state.feedback_provenance ?? state.supplied_feedback, options["--feedback-file"], "reusing the review");
     emit({
       status: "review_ready",
       pass: state.pass,
@@ -594,6 +687,7 @@ function prepare(args) {
     return;
   }
   if (state.status === "prepared") {
+    requireSameSuppliedFeedback(state.feedback_provenance ?? state.supplied_feedback, options["--feedback-file"], "resuming the review");
     emit({
       status: "prepared",
       pass: state.pass,
@@ -706,6 +800,16 @@ function prepare(args) {
       reason: "The user-selected budget is exhausted; a confirming pass is still required." });
     return;
   }
+  const provenance = state.feedback_provenance ?? state.supplied_feedback ?? null;
+  if (provenance && !suppliedFeedback) {
+    fail("Provide the same supplied feedback file for every review pass in this cycle.", 6);
+  }
+  if (suppliedFeedback && pass !== 1 && !provenance) {
+    fail("Supplied feedback may begin only on the independent first pass of a cycle.", 6);
+  }
+  if (options["--initial-report"] !== undefined && suppliedFeedback) {
+    fail("--initial-report cannot be combined with supplied feedback.", 2);
+  }
   const completionScope = reviewScope === "full" ? "full" : "incremental";
   const reviewedFrom = reviewScope === "full"
     ? context.mergeBase
@@ -734,6 +838,8 @@ function prepare(args) {
     review_fingerprint: context.fingerprint,
     review_content_fingerprint: context.contentFingerprint,
     review_prompt: prompt,
+    supplied_feedback: pass === 1 ? suppliedFeedback : null,
+    feedback_provenance: state.feedback_provenance ?? state.supplied_feedback ?? suppliedFeedback ?? null,
     prepared_at: new Date().toISOString(),
   };
 
@@ -790,24 +896,32 @@ function prepare(args) {
     fingerprint: context.fingerprint,
     review_prompt: prompt,
     report: reportPathFor(pass),
+    supplied_feedback: suppliedFeedback,
     reused: false,
   });
 }
 
 function recordReview(args) {
-  const options = optionParser(args, { values: ["--pass", "--input"] });
+  const options = optionParser(args, { values: ["--pass", "--input", "--feedback-file"] });
   const pass = parsePositiveInteger(options["--pass"], "--pass");
   if (state.status !== "prepared" || state.pass !== pass) {
     fail(`Pass ${pass} is not the currently prepared review pass.`, 6);
   }
   const input = options["--input"];
   if (input === undefined) fail("--input is required.", 2);
+  if (state.feedback_provenance ?? state.supplied_feedback) {
+    fail("Supplied feedback requires runner-owned dispatch-review; arbitrary record-review is refused.", 6);
+  }
   const context = repositoryContext(safeBase(state.base));
   if (context.fingerprint !== state.review_fingerprint) {
     fail("The review target changed while the independent reviewer was running.", 6);
   }
   const rawText = readableFile(input, "Review result");
-  const report = recordReport(state, rawText, "independent");
+  requireSameSuppliedFeedback(state.supplied_feedback, options["--feedback-file"], "accepting the review result");
+  const feedback = state.supplied_feedback
+    ? { ...state.supplied_feedback, phase: "bound_after_independent_review" }
+    : null;
+  const report = recordReport({ ...state, supplied_feedback: feedback, feedback_provenance: feedback ?? state.feedback_provenance ?? null }, rawText, "independent");
   emit({
     status: "review_ready",
     pass,
@@ -819,6 +933,61 @@ function recordReview(args) {
     fingerprint: state.review_fingerprint,
     imported: false,
     reused: false,
+    supplied_feedback: feedback,
+  });
+}
+
+function dispatchReview(args) {
+  const options = optionParser(args, { values: ["--pass", "--feedback-file"] });
+  const pass = parsePositiveInteger(options["--pass"], "--pass");
+  const feedbackProvenance = state.feedback_provenance ?? state.supplied_feedback;
+  if (state.status !== "prepared" || state.pass !== pass || !feedbackProvenance) {
+    fail(`Pass ${pass} is not a supplied-feedback review awaiting isolated dispatch.`, 6);
+  }
+  requireSameSuppliedFeedback(feedbackProvenance, options["--feedback-file"], "dispatching the reviewer");
+  const context = repositoryContext(safeBase(state.base));
+  if (context.fingerprint !== state.review_fingerprint) {
+    fail("The review target changed before the independent reviewer was dispatched.", 6);
+  }
+  const reviewer = process.env.REVIEW_LOOP_CODEX_BIN || "codex";
+  const result = run("/usr/bin/sandbox-exec", [
+    "-p",
+    reviewerSandboxProfile(options["--feedback-file"]),
+    reviewer,
+    "--sandbox", "read-only",
+    "--ask-for-approval", "on-request",
+    "review",
+    state.review_prompt,
+  ], { allowFailure: true });
+  if (result.status !== 0) {
+    fail(`Isolated reviewer dispatch failed:\n${text(result.stderr) || text(result.stdout)}`, 7);
+  }
+  const rawText = text(result.stdout).trim();
+  if (!rawText) fail("Isolated reviewer completed without a report.", 7);
+  const after = repositoryContext(safeBase(state.base));
+  if (after.fingerprint !== state.review_fingerprint) {
+    fail("The review target changed while the isolated reviewer was running.", 6);
+  }
+  requireSameSuppliedFeedback(feedbackProvenance, options["--feedback-file"], "accepting the isolated review result");
+  const feedback = pass === 1
+    ? { ...state.supplied_feedback, phase: "bound_after_independent_review" }
+    : feedbackProvenance;
+  const report = recordReport({
+    ...state,
+    supplied_feedback: pass === 1 ? feedback : null,
+    feedback_provenance: feedback,
+  }, rawText, "independent");
+  emit({
+    status: "review_ready",
+    pass,
+    report,
+    branch: state.branch,
+    base: state.base,
+    review_scope: state.review_scope,
+    completion_scope: state.completion_scope,
+    fingerprint: state.review_fingerprint,
+    isolated: true,
+    supplied_feedback: feedback,
   });
 }
 
@@ -899,10 +1068,11 @@ function resolvePass(args) {
 }
 
 function assessPass(args) {
-  const options = optionParser(args, { values: ["--pass", "--input"] });
+  const options = optionParser(args, { values: ["--pass", "--input", "--feedback-file"] });
   if (parsePositiveInteger(options["--pass"], "--pass") !== state.pass) fail("Assessment pass does not match the active report.", 6);
   const context = repositoryContext(safeBase(state.base));
   if (context.fingerprint !== state.review_fingerprint) fail("Assess the report before editing its target.", 6);
+  requireSameSuppliedFeedback(state.supplied_feedback, options["--feedback-file"], "assessing the report");
   if (!options["--input"]) fail("--input is required.", 2);
   try { state = assess(state, JSON.parse(readableFile(options["--input"], "Assessment")), context.contentFingerprint); }
   catch (error) { fail(error.message, 6); }
@@ -1013,6 +1183,8 @@ if (command === "prepare") {
   prepare(args);
 } else if (command === "record-review") {
   recordReview(args);
+} else if (command === "dispatch-review") {
+  dispatchReview(args);
 } else if (command === "assess") {
   assessPass(args);
 } else if (command === "resume") {

@@ -5,6 +5,28 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.6.0 - 2026-12-21
+
+Review Loop for Claude is version 2.6.0.
+
+### Changed
+
+- On macOS with `/usr/bin/sandbox-exec`, Review Loop for Claude and Codex
+  accepts `--file` for an existing report. Save pasted feedback in a separate
+  directory outside the repository first.
+- Before making edits, the implementer gets a fresh review, compares it with
+  the supplied report, and combines duplicate findings while keeping their
+  source IDs. A fresh reviewer checks the fixes.
+- The runners check the original file's identity and contents on each pass.
+  They keep file metadata rather than a copy of the report. Reviewers cannot
+  read the feedback directory or `.review-loop-v2/` through the sandbox.
+- Ordinary reviews and Claude's standalone Resolve Review still work without
+  supplied-feedback mode.
+
+### Added
+
+- Runner tests for input changes, reviewer isolation, and confirmation passes.
+
 ## 0.5.0 - 2026-12-13
 
 ### Changed
