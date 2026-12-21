@@ -1,0 +1,4 @@
+interface:
+  display_name: "Standards Resource Review"
+  short_description: "Review and adopt engineering standards"
+  default_prompt: "Use $standards-resource-review to evaluate this resource and, after approved adoption, explain what the standards gained."

@@ -42,6 +42,7 @@ This index identifies the source; current installation instructions stay upstrea
 | REA: Reverse Engineer Anything | morluto | [Upstream skill](https://github.com/morluto/rea/blob/main/.agents/skills/reverse-engineer-anything/SKILL.md), [REA and Ghidra setup](docs/tools/rea.md); under evaluation for prototypes and POCs |
 | Retro | Matt Pocock | [Upstream skill](https://github.com/mattpocock/skills/blob/main/skills/engineering/retro/SKILL.md) |
 | Simplify | Anthropic | [Claude Code commands](https://code.claude.com/docs/en/commands), built into Claude Code |
+| Skill Creator | OpenAI | [Official skill](https://github.com/openai/skills/tree/main/skills/.system/skill-creator), external prerequisite for Standards System Creator |
 | Spec Kit | GitHub | [Spec Kit repository](https://github.com/github/spec-kit#readme) |
 | Think | tw93, Waza | [Upstream skill](https://github.com/tw93/Waza/blob/main/skills/think/SKILL.md), under evaluation |
 | Unslop | poteto | [Upstream skill](https://github.com/poteto/noodle/blob/main/.agents/skills/unslop/SKILL.md) |
@@ -56,6 +57,7 @@ vendored source packages.
 
 | Tool | Reference | Use |
 | --- | --- | --- |
+| [Go Backend Standards](skills/go-backend-standards/SKILL.md) | Alex Edwards, *Let's Go* and *Let's Go Further*. Christopher James (quii), [Learn Go with Tests](https://github.com/quii/learn-go-with-tests). | Mark DL's distilled backend and testing guidance. No books, tutorial code or private reports are bundled. |
 | [Improve Prompt](skills/improve-prompt/SKILL.md) | Mark DL's personal prompting guide and a user-provided steerability transcript attributed to Anthropic | Original prompt-preparation guidance; no private notes or transcript passages bundled. [Source details and limitations](skills/improve-prompt/PROVENANCE.md). |
 
 ## Adding or updating an adaptation

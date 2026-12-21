@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { assess, finish, resume, stopResult } from "./convergence.mjs";
+import { assess, assessmentResult, finish, resume, stopResult } from "./convergence.mjs";
 import { validateAccount, resolveDefaultAccount, accountHome, accountIdentity, accountEnvironment, requireAccountLogin, accountConfigArgs, validateModel, validateReasoning, resolveReviewerSettings, modelConfigArgs, observedReviewerSettings, providerFailure, SOURCES } from "./review-accounts.mjs";
 import { createHash } from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
@@ -44,7 +44,7 @@ let resolutionInput = null;
 let resolutionStatus = null;
 let decisionInput = null;
 let transitionInput = null;
-let requestedMax = null;
+let requestedMax;
 let requestedAccount = null;
 let feedbackFile = null;
 const requestedSettings = {};
@@ -87,8 +87,11 @@ for (let index = 0; index < args.length; index += 1) {
     if (arg === "--resume") decisionInput = value;
     if (arg === "--change-reviewer") transitionInput = value;
     if (arg === "--max-passes") {
-      requestedMax = Number(value);
-      if (!Number.isSafeInteger(requestedMax) || requestedMax < 1) fail("--max-passes must be a positive safe integer.", 2);
+      if (requestedMax !== undefined) fail("Supply --max-passes only once.", 2);
+      requestedMax = value === "unlimited" ? null : Number(value);
+      if (requestedMax !== null && (!Number.isSafeInteger(requestedMax) || requestedMax < 1)) {
+        fail("--max-passes must be a positive safe integer or unlimited.", 2);
+      }
     }
   } else if (arg === "--dry-run") {
     dryRun = true;
@@ -134,7 +137,7 @@ if (markComplete && (dryRun || finalReview || requestedScope !== "auto")) {
 if ([assessInput, resolutionInput, decisionInput, transitionInput, markComplete, dryRun].filter(Boolean).length > 1) fail("Choose one runner action.", 2);
 if (Boolean(resolutionInput) !== Boolean(resolutionStatus)) fail("--resolve and --status are required together.", 2);
 if (transitionInput && !Object.keys(requestedSettings).length) fail("--change-reviewer requires --model, --reasoning, or both.", 2);
-if (transitionInput && (requestedMax !== null || finalReview || requestedScope !== "auto")) fail("--change-reviewer changes reviewer settings only; it cannot be combined with --max-passes, --final, or --scope.", 2);
+if (transitionInput && (requestedMax !== undefined || finalReview || requestedScope !== "auto")) fail("--change-reviewer changes reviewer settings only; it cannot be combined with --max-passes, --final, or --scope.", 2);
 
 function run(command, commandArgs, options = {}) {
   const result = spawnSync(command, commandArgs, {
@@ -856,7 +859,7 @@ if (assessInput) {
   try { state = assess(state, JSON.parse(readFileSync(assessInput, "utf8")), contentFingerprint); }
   catch (error) { fail(error.message, 6); }
   writeJson(statePath, state);
-  result(state.status === "convergence_blocked" ? stopResult(state) : { status: "assessment_ready", pass: state.pass });
+  result(assessmentResult(state));
   process.exit(0);
 }
 if (resolutionInput) {
@@ -1278,6 +1281,14 @@ if (reviewScope === "since-last" && !baselineCheckpoint?.head) {
   fail("The active since-last review cycle has no checkpoint HEAD.", 6);
 }
 
+const passBudget = requestedMax === undefined ? (state.pass_budget ?? null) : requestedMax;
+function persistRequestedBudget() {
+  if (dryRun || requestedMax === undefined || requestedMax === state.pass_budget) return;
+  state = { ...state, version: 2, branch, base, base_sha: baseSha, merge_base: mergeBase,
+    pass_budget: passBudget };
+  writeJson(statePath, state);
+}
+
 if (
   state.status === "review_ready" &&
   state.fingerprint === fingerprint &&
@@ -1285,6 +1296,7 @@ if (
   existsSync(resolve(repoRoot, state.report))
 ) {
   requireSameSuppliedFeedback(state.feedback_provenance ?? state.supplied_feedback, feedbackFile, "reusing the review");
+  persistRequestedBudget();
   result({
     status: "review_ready",
     pass: state.pass,
@@ -1349,12 +1361,6 @@ const completedPasses = readdirSync(loopDir)
   .filter(Boolean)
   .map((match) => Number.parseInt(match[1], 10));
 const pass = Math.max(Number(state.pass) || 0, ...completedPasses, 0) + 1;
-const passBudget = requestedMax ?? state.pass_budget ?? null;
-if (passBudget !== null && pass > passBudget) {
-  result({ status: "max_passes_reached", attempted_pass: pass, max_passes: passBudget,
-    reason: "The user-selected budget is exhausted; a confirming pass is still required." });
-  process.exit(0);
-}
 const passLabel = String(pass).padStart(2, "0");
 const suppliedFeedback = feedbackFile ? suppliedFeedbackIdentity(feedbackFile) : null;
 const feedbackProvenance = state.feedback_provenance ?? state.supplied_feedback ?? null;
@@ -1366,6 +1372,13 @@ if (suppliedFeedback && pass !== 1 && !feedbackProvenance) {
 }
 requireSameSuppliedFeedback(feedbackProvenance, feedbackFile, "starting the reviewer");
 const reviewerSandbox = (suppliedFeedback || feedbackProvenance) ? reviewerSandboxProfile(feedbackFile) : null;
+persistRequestedBudget();
+if (passBudget !== null && pass > passBudget) {
+  result({ status: "max_passes_reached", attempted_pass: pass, max_passes: passBudget,
+    branch_ready: false, decision_required: true,
+    reason: "Pass budget exhausted. Obtain explicit approval for a larger total before another review." });
+  process.exit(0);
+}
 const reportRelative = `.review-loop-v2/pass-${passLabel}-codex.md`;
 const reportPath = join(repoRoot, reportRelative);
 

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { assess, finish, resume } from './convergence.mjs';
+import { assess, assessmentResult, finish, resume } from './convergence.mjs';
 const dir = dirname(fileURLToPath(import.meta.url));
 const isCodex = existsSync(join(dir, 'review-loop-state.mjs'));
 const canonicalTmpdir = realpathSync(tmpdir());
@@ -52,11 +52,138 @@ test('unrelated closures cannot hide two stalled attempts on one issue', () => {
   assert.equal(s.convergence.stop.evidence[0].id, 'core');
   assert.deepEqual(s.convergence.stop.evidence[0].attempt_passes, [1, 2, 3]);
 });
+const reassessment = {
+  analysis: 'The cases exercise one parser. A shared boundary check covers all remaining variants.',
+  next_step: 'Fix that boundary once and run the retained cases.',
+};
+
+test('three low-yield passes pause both helpers before edits and preserve the assessment', t => {
+  const h = fixture(t);
+  for (let pass = 1; pass <= 3; pass++) {
+    h.review();
+    const findings = [f('case-' + pass, { family: 'parser', component: 'creator', material: false })];
+    const result = h.assessment(findings);
+    if (pass < 3) {
+      assert.equal(result.status, 'assessment_ready');
+      h.resolve('ready_for_rereview', 'change-' + pass);
+      continue;
+    }
+    assert.equal(result.status, 'reassessment_required');
+    assert.equal(result.branch_ready, false);
+    assert.deepEqual(result.signals.map(s => s.kind).sort(),
+      ['component_concentration', 'diminishing_returns', 'recurring_family']);
+    assert.deepEqual(h.assessment(findings), result);
+    assert.equal(existsSync(join(h.loop, 'checkpoint.json')), false);
+    const decision = [{ ...findings[0], action: 'defer' }];
+    const deferred = { analysis: 'Low impact edge case outside the supported format.',
+      next_step: 'Document the unsupported case and follow up with the parser owner.' };
+    assert.equal(h.assessment(decision, { reassessment: deferred }).status, 'assessment_ready');
+    const last = JSON.parse(readFileSync(join(h.loop, 'state.json'))).convergence.rounds.at(-1);
+    assert.deepEqual(last.reassessment, deferred);
+    assert.equal(last.findings[0].action, 'defer');
+    assert.equal(h.resolve('pass_candidate').status, 'pass_candidate');
+  }
+});
+
+test('material progress and priority reset low yield without losing family history', () => {
+  let s = initial();
+  for (let pass = 1; pass <= 5; pass++) {
+    const finding = f('app:area:' + pass, { priority: pass === 3 ? 'P1' : 'P3' });
+    const input = { findings: [finding], resolved: pass > 1 ? [closed('app:area:' + (pass - 1))] : [] };
+    s = assess({ ...s, pass, status: 'review_ready' }, input, 'before-' + pass);
+    const current = s.convergence.rounds.at(-1);
+    assert.equal(current.low_yield_streak, [1, 2, 0, 0, 1][pass - 1]);
+    if (pass === 3) {
+      assert.equal(assessmentResult(s).status, 'reassessment_required');
+      assert.throws(() => finish(s, 'ready_for_rereview', 'changed', 'r'), /Reassess/);
+      assert.throws(() => assess(s, { ...input, reassessment: {} }, 'before-3'), /analysis/);
+      assert.throws(() => assess(s, { ...input, findings: [], reassessment }, 'before-3'), /Preserve/);
+      assert.throws(() => assess(s, { ...input, findings: [{ ...finding, action: 'defer' }], reassessment }, 'before-3'), /deferred/);
+      s = assess(s, { ...input, reassessment }, 'before-3');
+    }
+    assert.equal(assessmentResult(s).status, 'assessment_ready');
+    s = finish(s, 'ready_for_rereview', 'after-' + pass, 'r');
+  }
+});
+
+test('family counts distinct passes and concentration uses the three-pass share', () => {
+  let s = initial();
+  for (let pass = 1; pass <= 3; pass++) {
+    const findings = [f('api:contract:' + pass)];
+    if (pass === 1) findings.push(f('db:mapping:1'));
+    const resolved = (s.convergence?.rounds.at(-1).findings ?? []).map(old => closed(old.id));
+    s = assess({ ...s, pass, status: 'review_ready' }, { findings, resolved }, 'before-' + pass);
+    if (pass < 3) s = finish(s, 'ready_for_rereview', 'after-' + pass, 'r');
+  }
+  const { signals } = assessmentResult(s);
+  assert.deepEqual(signals.find(s => s.kind === 'component_concentration'),
+    { kind: 'component_concentration', component: 'api', count: 3, total: 4, passes: [1,2,3] });
+  assert.deepEqual(signals.find(s => s.kind === 'recurring_family').passes, [1,2,3]);
+  assert.ok(!signals.some(s => s.kind === 'diminishing_returns'));
+});
+
+test('variants count once per pass and unrelated low-impact work can pause alone', () => {
+  let s = initial();
+  const batches = [
+    ['api:input:a', 'api:input:b'], ['db:read:a', 'db:read:b'], ['api:input:c'], ['api:input:d'],
+  ];
+  for (const [index, ids] of batches.entries()) {
+    const pass = index + 1;
+    const findings = ids.map(id => f(id, { priority: 'P3' }));
+    const resolved = (s.convergence?.rounds.at(-1).findings ?? []).map(old => closed(old.id));
+    const input = { findings, resolved };
+    s = assess({ ...s, pass, status: 'review_ready' }, input, 'before-' + pass);
+    const expected = [[], [], [{ kind: 'diminishing_returns', streak: 3 }],
+      [{ kind: 'recurring_family', family: 'api:input', passes: [1, 3, 4] }]];
+    assert.deepEqual(assessmentResult(s).signals ?? [], expected[index]);
+    if (pass >= 3) s = assess(s, { ...input, reassessment }, 'before-' + pass);
+    s = finish(s, 'ready_for_rereview', 'after-' + pass, 'r');
+  }
+});
+
+test('reassessment accepts reordered JSON keys but preserves array order', () => {
+  let s = round(initial(), [f('api:input:a')], 'A', 'B');
+  s = assess(s, { findings: [f('api:input:b')], resolved: [closed('api:input:a')] }, 'B');
+  s = finish(s, 'ready_for_rereview', 'C', 'r');
+  const input = { findings: [f('api:input:c'), f('db:read')], resolved: [closed('api:input:b')] };
+  s = assess({ ...s, pass: 3 }, input, 'C');
+  assert.equal(assessmentResult(s).status, 'reassessment_required');
+  const sorted = JSON.parse(JSON.stringify(input, (_, v) => v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v));
+  assert.throws(() => assess(s, { ...input, findings: [...input.findings].reverse(), reassessment }, 'C'), /Preserve/);
+  assert.equal(assessmentResult(assess(s, sorted, 'C')).status, 'reassessment_required');
+  assert.equal(assessmentResult(assess(s, { ...sorted, reassessment }, 'C')).status, 'assessment_ready');
+});
+
+test('deferring a third proposal preserves the family count without reopening it', () => {
+  let s = initial();
+  for (let pass = 1; pass <= 4; pass++) {
+    const findings = [f('api:input:' + pass)];
+    if (pass === 3) findings.push(f('db:query'));
+    const resolved = pass === 1 ? [] : [closed(pass === 4 ? 'db:query' : 'api:input:' + (pass - 1))];
+    const input = { findings, resolved };
+    const before = 'before-' + pass;
+    s = assess({ ...s, pass, status: 'review_ready' }, input, before);
+    if (pass === 3) {
+      assert.ok(assessmentResult(s).signals.some(signal => signal.kind === 'recurring_family'));
+      s = assess(s, { resolved, reassessment,
+        findings: [{ ...findings[0], action: 'defer' }, findings[1]] }, before);
+    }
+    assert.equal(assessmentResult(s).status, 'assessment_ready');
+    s = finish(s, 'ready_for_rereview', 'after-' + pass, 'r');
+  }
+});
+
 test('one issue may progress beyond four passes by fixing distinct retained failing cases', () => {
   let s = initial();
   for (let pass = 1; pass <= 6; pass++) {
     const checks = Array.from({ length: 6 }, (_, i) => check(`case-${i + 1}`, i < pass - 1 ? 'pass' : 'fail'));
     s = assess({ ...s, pass, status: 'review_ready' }, { findings: [f('core', { checks })] }, `before-${pass}`);
+    if (pass % 3 === 0) {
+      assert.equal(assessmentResult(s).status, 'reassessment_required');
+      assert.equal(s.convergence.rounds.at(-1).low_yield_streak, 0);
+      s = assess(s, { findings: [f('core', { checks })], reassessment }, `before-${pass}`);
+    }
     assert.equal(s.status, 'review_ready');
     assert.equal(s.convergence.rounds.at(-1).issue_progress[0].stalled_attempts, 0);
     s = finish(s, 'ready_for_rereview', `after-${pass}`, `resolution-${pass}`);
@@ -108,6 +235,15 @@ test('blocked issues remain outstanding until verified or explicitly disposition
   const verified = assess(s, { findings: [], resolved: [closed('core')] }, 'C');
   assert.doesNotThrow(() => finish(verified, 'pass_candidate', 'C', 'resolution-3'));
 });
+test('an outstanding P0 cannot become P1 even on an evidenced retry', () => {
+  const s = round(initial(), [f('critical', { priority: 'P0' })], 'A', 'B');
+  const retry = priority => assess(s, {
+    findings: [f('critical', { priority, new_evidence: 'Another affected caller.' })],
+  }, 'B');
+  assert.throws(() => retry('P1'), /downgraded/);
+  assert.equal(retry('P0').status, 'review_ready');
+});
+
 test('resume resets counters but preserves all outstanding issues and their retained checks', t => {
   let s = round(initial(), [f('core', { priority: 'P1' })], 'A', 'B');
   s = assess(s, { findings: [f('core', { priority: 'P1' }), f('new-at-stop', { priority: 'P1' })] }, 'B');
@@ -118,8 +254,10 @@ test('resume resets counters but preserves all outstanding issues and their reta
   writeFileSync(decision, 'User authorized a revised attempt, preserving mandatory fixes.');
   s = { ...resume(s, decision), pass: 3, status: 'review_ready' };
   assert.throws(() => assess(s, { findings: [] }, 'C'), /Recheck outstanding issue/);
-  assert.throws(() => assess(s, { findings: [f('core', { checks: [check('renamed')] }), f('new-at-stop')] }, 'C'), /Retain and recheck/);
-  const retried = assess(s, { findings: [f('core'), f('new-at-stop')] }, 'C');
+  assert.throws(() => assess(s, { findings: [f('core'), f('new-at-stop')] }, 'C'), /downgraded/);
+  const mandatory = id => f(id, { priority: 'P1' });
+  assert.throws(() => assess(s, { findings: [{ ...mandatory('core'), checks: [check('renamed')] }, mandatory('new-at-stop')] }, 'C'), /Retain and recheck/);
+  const retried = assess(s, { findings: [mandatory('core'), mandatory('new-at-stop')] }, 'C');
   assert.equal(retried.status, 'review_ready');
   assert.equal(retried.convergence.rounds.at(-1).issue_progress[0].stalled_attempts, 0);
   const verified = assess(s, { findings: [], resolved: [closed('core'), closed('new-at-stop')] }, 'D');
@@ -189,7 +327,7 @@ function fixture(t) {
   }
   function assessment(findings, extra = {}, feedbackFile = null) {
     const state = JSON.parse(readFileSync(join(loop, 'state.json')));
-    const previous = state.convergence?.rounds.at(-1);
+    const previous = state.convergence?.rounds.findLast(r => r.pass < currentPass);
     const resolved = (previous?.findings ?? []).filter(old => old.action === 'fix' && !findings.some(f => f.id === old.id)).map(old => closed(old.id, old.checks.map(c => ({ ...c, result: 'pass' }))));
     writeFileSync(join(loop, 'assessment.json'), JSON.stringify({ findings, resolved, ...extra }));
     const feedbackArgs = feedbackFile ? ['--feedback-file', feedbackFile] : [];
@@ -206,10 +344,11 @@ function fixture(t) {
   return { root, loop, fake, call, review, assessment, resolve, exec };
 }
 
-test('productive work passes four and completes only on confirming review', t => {
+test('productive work continues past five by default and still requires confirmation', t => {
   const h = fixture(t);
   for (let p = 1; p <= 6; p++) {
     assert.equal(h.review().pass, p);
+    assert.equal(JSON.parse(readFileSync(join(h.loop, 'state.json'))).pass_budget, null);
     assert.equal(h.assessment([f(`defect-${p}`)]).status, 'assessment_ready');
     assert.equal(h.resolve('ready_for_rereview', `fix-${p}`).status, 'ready_for_rereview');
   }
@@ -268,7 +407,24 @@ test('A to B to A stops durably, cannot complete, and explicit decision permits 
   h.review();
   assert.equal(h.assessment([f('three')]).status, 'convergence_blocked');
 });
-test('user budget is optional, enforced, and can be explicitly raised', t => {
+test('only an explicit unlimited request clears a stored limit and retains history', t => {
+  const h = fixture(t);
+  h.review(['--max-passes', '1']);
+  h.assessment([f('one')]);
+  h.resolve('ready_for_rereview', 'B');
+  const stop = h.review();
+  assert.equal(stop.status, 'max_passes_reached');
+  assert.equal(stop.branch_ready, false);
+  assert.equal(existsSync(join(h.loop, 'checkpoint.json')), false);
+  assert.equal(h.review(['--max-passes', 'unlimited']).pass, 2);
+  h.assessment([f('two')]);
+  h.resolve('ready_for_rereview', 'C');
+  assert.equal(h.review().pass, 3);
+  const state = JSON.parse(readFileSync(join(h.loop, 'state.json')));
+  assert.equal(state.pass_budget, null);
+  assert.equal(state.convergence.rounds.length, 2);
+});
+test('user budget is enforced and can be explicitly raised', t => {
   const h = fixture(t);
   h.review(['--max-passes', '1']); h.assessment([f('one')]); h.resolve('ready_for_rereview', 'B');
   assert.equal(h.review().status, 'max_passes_reached');
@@ -433,4 +589,64 @@ test('offline mock reviewer error leaves a pending feedback file untouched', { s
   assert.match(failed.stderr, /Codex review failed/);
   assert.deepEqual(readFileSync(pending), bytes);
   assert.equal(existsSync(join(h.loop, 'archive')), false);
+});
+
+test('failed dispatch preserves both initial limits and extensions without spending a pass', t => {
+  const h = fixture(t);
+  const working = readFileSync(h.fake);
+  function interrupt(limit) {
+    writeFileSync(h.fake, '#!/usr/bin/env node\nif (process.argv.includes("login")) console.log("Logged in using ChatGPT"); else process.exit(75);\n');
+    assert.match(h.call(['--max-passes', limit], false).stderr, /Codex review failed/);
+    writeFileSync(h.fake, working);
+  }
+  interrupt('1');
+  assert.equal(h.review().pass, 1);
+  h.assessment([f('first')]);
+  h.resolve('ready_for_rereview', 'fix');
+  assert.equal(h.review().status, 'max_passes_reached');
+  interrupt('2');
+  assert.equal(h.review().pass, 2);
+  assert.equal(JSON.parse(readFileSync(join(h.loop, 'state.json'))).pass_budget, 2);
+});
+
+test('failed login preserves an explicit one-pass limit on retry', t => {
+  const h = fixture(t);
+  const working = readFileSync(h.fake);
+  writeFileSync(h.fake, '#!/usr/bin/env node\nprocess.exit(1);\n');
+  assert.match(h.call(['--max-passes', '1'], false).stderr, /login is unavailable/);
+  writeFileSync(h.fake, working);
+  assert.equal(h.review().pass, 1);
+  h.assessment([f('first')]);
+  h.resolve('ready_for_rereview', 'fix');
+  assert.equal(h.review().status, 'max_passes_reached');
+});
+
+test('lowering a budget stops subsequent flagless attempts until cleared', t => {
+  const h = fixture(t);
+  h.review();
+  h.assessment([f('one')]);
+  h.resolve('ready_for_rereview', 'B');
+  if (!isCodex) {
+    assert.equal(h.call(['--dry-run', '--max-passes', '1']).status, 'max_passes_reached');
+    assert.equal(JSON.parse(readFileSync(join(h.loop, 'state.json'))).pass_budget, null);
+  }
+  assert.equal(h.review(['--max-passes', '1']).status, 'max_passes_reached');
+  assert.equal(h.review().status, 'max_passes_reached');
+  assert.equal(h.review(['--max-passes', 'unlimited']).pass, 2);
+});
+
+test('reusing a report can set and clear a limit without spending another pass', t => {
+  const h = fixture(t);
+  h.review();
+  const saved = () => JSON.parse(readFileSync(join(h.loop, 'state.json')));
+  const reuse = (...args) => h.call([...(isCodex ? ['prepare'] : []), ...args]);
+  assert.equal(reuse('--max-passes', '1').reused, true);
+  assert.equal(saved().pass_budget, 1);
+  reuse('--dry-run', '--max-passes', 'unlimited');
+  assert.equal(saved().pass_budget, 1);
+  assert.equal(reuse('--max-passes', 'unlimited').reused, true);
+  assert.equal(saved().pass_budget, null);
+  h.assessment([f('one')]);
+  h.resolve('ready_for_rereview', 'B');
+  assert.equal(h.review().pass, 2);
 });

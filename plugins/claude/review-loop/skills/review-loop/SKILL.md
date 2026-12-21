@@ -42,7 +42,8 @@ Accept:
 - `--scope since-last` — review commits and working-tree changes after the last compatible completed checkpoint.
 - `--scope full` — review the complete proposed change from the base through the current working state.
 - `--final` — force full scope and require a full-branch completion result.
-- `--max-passes N` — optional user-selected total pass budget (positive integer); no default cap.
+- `--max-passes N` — optional positive total including confirmation. No default cap.
+- `--max-passes unlimited` — clear a stored budget only when the user requests it.
 - `--file <path>` — preserve supplied feedback, assess it with fresh independent Codex pass 1, and retain isolated dispatch for later passes.
 - `--change-reviewer <decision-file> --model <id>` and/or `--reasoning <effort>` — record an authorized reviewer settings change for the active cycle; see [accounts.md](references/accounts.md#changing-settings-in-an-active-cycle).
 
@@ -178,7 +179,7 @@ Handle runner results:
 - `already_complete` — stop; report whether the saved completion is incremental or full.
 - `completion_ready` — do not start another review; complete the existing pass candidate.
 - `convergence_blocked` — write the convergence summary and return the decision to the user.
-- `max_passes_reached` — the user-selected budget is exhausted; ask for a new budget.
+- `max_passes_reached` — stop and ask before extending the total budget.
 - `reviewer_changed` or `no_change` — a recorded settings transition; continue with the next fresh pass.
 - Exit code 7 with `Codex rejected the reviewer request` or different reported settings — return `BLOCKED` with the exact provider message and requested settings; do not substitute a model or effort.
 - Any error or incompatible active-cycle message — return `BLOCKED` with the exact reason.
@@ -212,6 +213,9 @@ with current per-issue checks and verified closures from the convergence policy,
 node <skill-directory>/scripts/run-review-pass.mjs --assess .review-loop-v2/pass-N-assessment.json [--feedback-file <external-path>]
 ```
 
+On `reassessment_required`, pause edits and new reviews. Follow the
+[reassessment policy](references/convergence-policy.md#reassess-before-further-fixes)
+and resubmit the same pass with the recorded analysis and next step.
 Continue only on `assessment_ready`. `convergence_blocked` stops edits and new reviewers.
 The bundled processor performs this assessment when invoked in automated loop mode;
 the orchestrator must not perform it a second time.
@@ -259,9 +263,10 @@ After successful completion, write `.review-loop-v2/final-summary.md` and report
 - `INCREMENTAL_COMPLETE` when `completion_scope` is `incremental`;
 - `FULL_COMPLETE` when `completion_scope` is `full`.
 
-There is no default maximum pass. Continue while corrections make evidenced progress;
-stop for the convergence conditions in the policy. If an explicitly requested budget is
-exhausted after fixes, ask for a new budget without claiming completion. Unresolved P0/P1
+Continue autonomously while verified fixes make progress. Reassess warning
+signals on the same pass. Stop for convergence or an unresolved user decision.
+At `max_passes_reached`, summarize remaining work and ask before raising
+or clearing the user's limit. Keep the cycle open and report it incomplete. Unresolved P0/P1
 and missing confirming review still block completion. Only explicitly justified
 pass-3-or-later P2/P3 deferrals with green checks may remain.
 

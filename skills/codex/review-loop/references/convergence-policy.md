@@ -1,10 +1,64 @@
 # Convergence and user decisions
 
-The implementer owns review history; each reviewer still starts fresh. There is no default
-pass count limit. Continue while verified fixes retire real defects. A user-supplied
-`--max-passes N` is an optional total budget for this cycle, independent of convergence.
-The helpers store only explicitly selected budgets in `pass_budget`. V2 keeps its own
-`.review-loop-v2/` history; it does not migrate or modify the original loop state.
+The implementer owns history in `.review-loop-v2/`. Keep each reviewer independent.
+There is no default pass limit. Continue autonomously while verified fixes
+make progress. A warning calls for same-pass reassessment. A convergence
+stop still requires a user decision.
+
+An explicit `--max-passes N` sets the cycle total including confirmation.
+Omitting the option retains any saved total, including a five saved by an
+earlier build. At `max_passes_reached`, report remaining work, risks, checks
+and the cost of another pass. Ask whether to stop, raise the total or remove
+it. Only with user authorization, supply a larger total or use
+`--max-passes unlimited` on the next review request to clear the stored limit.
+Keep the cycle history and all outstanding checks.
+
+## Reassess before further fixes
+
+Group variants under stable `component` and `family` strings across passes.
+Use a narrow component such as a parser and a component-qualified family such
+as `creator:heading-parser`. Keep distinct issue IDs for distinct defects.
+Without labels the helper uses the first and first two colon-separated ID
+segments respectively. Supply labels when those defaults would split variants
+or group unrelated work. Explain impact in `evidence`. For P2/P3, set boolean
+`material` when the demonstrated user or contract impact differs from the
+default (P2 true, P3 false). P0/P1 always count as material and stay mandatory.
+
+Hard stops take priority. On a pass proposing fixes, the helper checks the
+current detection window for these signals before any edit.
+
+- `recurring_family` fires every third distinct pass proposing fixes in the
+  same family. Multiple variants in one pass count once.
+- `component_concentration` fires once per component when it accounts for
+  at least 75% of proposed fixes across the last three passes including this
+  one, each with fixes.
+- `diminishing_returns` fires every third consecutive low-yield pass. A pass
+  with no fixes, a mandatory fix, a new material fix family, verified closure
+  of a material issue or a retained failing check turning green on a material
+  fix resets the streak.
+
+On `reassessment_required`, pause edits and reviewer dispatch. Summarize the
+signal and affected passes for the user. Check the supported contract, root
+cause and test coverage. Prefer one bounded correction with a regression case
+over another series of special cases. If the choice changes scope or needs
+a trade-off from the user, stop and ask. Otherwise record the evidence and
+decision in the same assessment with a top-level object like this.
+
+```json
+{
+  "reassessment": {
+    "analysis": "Three heading variants share the same missing delimiter check.",
+    "next_step": "Validate the delimiter once and test all three variants."
+  }
+}
+```
+
+Run the same assessment command again on the unchanged target. Preserve the
+findings, order, checks and resolved entries. Only a fix action may change to
+`blocked` or an eligible pass-3-or-later P2/P3 `defer`. Document evidence,
+rationale, residual risk and follow-up for each deferral. Never downgrade an
+outstanding P0/P1. Proceed only on `assessment_ready`. Acknowledgment grants
+no extra passes and cannot clear a convergence stop or certify completion.
 
 ## Compare before editing
 

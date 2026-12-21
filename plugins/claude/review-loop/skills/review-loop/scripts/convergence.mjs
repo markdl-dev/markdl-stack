@@ -1,5 +1,6 @@
 // Canonical portable guard: shared-agent-tools/plugins/claude/review-loop/
 // skills/review-loop/scripts/convergence.mjs. Bundle an identical copy with Codex.
+import { isDeepStrictEqual } from "node:util";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -9,6 +10,69 @@ const requireText = (value, label) => {
 };
 const ledger = state => state.convergence ?? { version: 1, rounds: [], decisions: [] };
 const windowRounds = log => log.rounds.filter(round => round.pass > (log.resume_after_pass ?? 0));
+
+// Legacy ledgers have only stable issue IDs. A structured ID can also supply
+// grouping without exposing implementer history to the independent reviewer.
+const componentOf = f => f.component ?? f.id.split(":")[0];
+const familyOf = f => f.family ?? f.id.split(":").slice(0, 2).join(":");
+const mandatory = f => /^P[01]$/.test(f.priority);
+const material = f => mandatory(f) || (f.material ?? f.priority === "P2");
+// Pressure measures proposals. Outstanding work always uses final actions.
+function proposalsOf(round) {
+  if (!round.proposed_fix_ids) return round.findings.filter(f => f.action === "fix");
+  const ids = new Set(round.proposed_fix_ids);
+  return round.findings.filter(f => ids.has(f.id));
+}
+
+function reviewPressure(rounds, round, outstanding) {
+  const fixes = proposalsOf(round);
+  const signals = [];
+  if (!fixes.length) return { signals, low_yield_streak: 0 };
+  const families = new Map();
+  for (const r of rounds) {
+    for (const family of new Set(proposalsOf(r).map(familyOf))) {
+      if (!families.has(family)) families.set(family, []);
+      families.get(family).push(r.pass);
+    }
+  }
+  for (const family of new Set(fixes.map(familyOf))) {
+    const passes = [...(families.get(family) ?? []), round.pass];
+    if (passes.length % 3 === 0) signals.push({ kind: "recurring_family", family, passes });
+  }
+
+  const recent = [...rounds.slice(-2), round];
+  if (recent.length === 3 && recent.every(r => proposalsOf(r).length)) {
+    const counts = new Map();
+    const items = recent.flatMap(proposalsOf);
+    for (const f of items) counts.set(componentOf(f), (counts.get(componentOf(f)) ?? 0) + 1);
+    for (const [component, count] of counts) {
+      if (count * 4 < items.length * 3) continue;
+      const alreadyFlagged = rounds.some(r => r.signals?.some(s =>
+        s.kind === "component_concentration" && s.component === component));
+      if (!alreadyFlagged) signals.push({ kind: "component_concentration", component,
+        count, total: items.length, passes: recent.map(r => r.pass) });
+    }
+  }
+
+  const verified = round.resolved.some(item => material(outstanding.get(item.id))) ||
+    round.issue_progress.some(item => item.progressed_checks.length &&
+      material(fixes.find(f => f.id === item.id)));
+  const substantial = verified || fixes.some(f => mandatory(f) ||
+    (material(f) && !families.has(familyOf(f))));
+  const streak = substantial ? 0 : (rounds.at(-1)?.low_yield_streak ?? 0) + 1;
+  if (streak && streak % 3 === 0) signals.push({ kind: "diminishing_returns", streak });
+  return { signals, low_yield_streak: streak };
+}
+
+export function assessmentResult(state) {
+  if (state.status === "convergence_blocked") return stopResult(state);
+  const round = state.convergence.rounds.at(-1);
+  if (round.signals?.length && !round.reassessment) {
+    return { status: "reassessment_required", pass: state.pass, branch_ready: false,
+      signals: round.signals, report: state.report };
+  }
+  return { status: "assessment_ready", pass: state.pass };
+}
 
 function validateChecks(item, required) {
   if (item.checks === undefined && !required) return;
@@ -72,8 +136,26 @@ export function assess(state, input, contentFingerprint) {
   const log = ledger(state);
   const existing = log.rounds.find(round => round.pass === state.pass);
   if (existing) {
-    if (!existing.status && existing.before === contentFingerprint && JSON.stringify(existing.findings) === JSON.stringify(input.findings) && JSON.stringify(existing.resolved ?? []) === JSON.stringify(resolved) && input.stop_reason === undefined) return state;
-    throw new Error("This pass already has an assessment; preserve it and resolve the recorded findings.");
+    const same = !existing.status && existing.before === contentFingerprint &&
+      isDeepStrictEqual(existing.resolved ?? [], resolved);
+    const pending = existing.signals?.length && !existing.reassessment;
+    if (same && pending && input.reassessment !== undefined) {
+      requireText(input.reassessment.analysis, "Reassessment analysis");
+      requireText(input.reassessment.next_step, "Reassessment next step");
+      // Only a supported disposition change may follow the design review.
+      const revised = existing.findings.map((old, i) => {
+        const action = input.findings[i]?.action;
+        if (old.action === "fix" && ["defer", "blocked"].includes(action)) return { ...old, action };
+        return old;
+      });
+      if (!isDeepStrictEqual(revised, input.findings)) {
+        throw new Error("Preserve findings and checks during reassessment.");
+      }
+    } else if (same && isDeepStrictEqual(existing.findings, input.findings) && input.stop_reason === undefined) {
+      return state;
+    } else {
+      throw new Error("This pass already has an assessment; preserve it and resolve the recorded findings.");
+    }
   }
   const ids = new Set();
   for (const f of input.findings) {
@@ -83,6 +165,10 @@ export function assess(state, input, contentFingerprint) {
     if (ids.has(f.id)) throw new Error(`Duplicate finding identity: ${f.id}`);
     ids.add(f.id);
     if (!/^P[0-3]$/.test(f.priority) || !actions.has(f.action)) throw new Error(`Invalid priority/action for ${f.id}`);
+    for (const field of ["component", "family"]) {
+      if (f[field] !== undefined) requireText(f[field], field);
+    }
+    if (f.material !== undefined && typeof f.material !== "boolean") throw new Error("material must be boolean.");
     if (f.new_evidence !== undefined) requireText(f.new_evidence, `New evidence for ${f.id}`);
     if (f.conflicts_with !== undefined && (!Array.isArray(f.conflicts_with) || f.conflicts_with.some(id => typeof id !== "string" || !id.trim()))) throw new Error("conflicts_with must contain finding identities.");
     if (f.action === "defer" && (state.pass < 3 || /^P[01]$/.test(f.priority))) throw new Error("Only pass-3-or-later P2/P3 may be deferred.");
@@ -93,6 +179,12 @@ export function assess(state, input, contentFingerprint) {
   // A user decision resets cycle detection, not unfinished work or its verification obligations.
   const obligationRounds = log.rounds.filter(round => round.pass < state.pass);
   const outstanding = outstandingFixes(obligationRounds);
+  for (const f of input.findings) {
+    const prior = outstanding.get(f.id);
+    if (prior && mandatory(prior) && f.priority > prior.priority) {
+      throw new Error("An outstanding P0/P1 cannot be downgraded or deferred.");
+    }
+  }
   const closureIds = new Set();
   for (const item of resolved) {
     if (!item || typeof item !== "object") throw new Error("Each resolved entry must be an object.");
@@ -142,6 +234,14 @@ export function assess(state, input, contentFingerprint) {
   if (regression) return stopCycle(next, "A previously passing issue check is failing again.", [regression], "assessment");
   const stalled = issueProgress.find(item => item.stalled_attempts >= 2);
   if (stalled) return stopCycle(next, "An issue has two successive attempts without verified progress on its failing checks.", [stalled], "assessment");
+  if (existing) {
+    round.proposed_fix_ids = proposalsOf(existing).map(f => f.id);
+    round.signals = existing.signals;
+    round.reassessment = input.reassessment;
+    round.low_yield_streak = existing.low_yield_streak;
+  } else {
+    Object.assign(round, reviewPressure(rounds, round, outstanding));
+  }
   return next;
 }
 
@@ -150,6 +250,7 @@ export function finish(state, status, contentFingerprint, resolution) {
   const round = log.rounds.find(r => r.pass === state.pass);
   if (!round || round.status) throw new Error("Assess this report before resolving it; each pass resolves once.");
   if (state.status !== "review_ready") throw new Error("The review is stopped; obtain a user decision before continuing.");
+  if (round.signals?.length && !round.reassessment) throw new Error("Reassess this pass before resolving it.");
   const changed = round.before !== contentFingerprint;
   if (status === "pass_candidate" && (changed || round.findings.some(f => ["fix", "blocked"].includes(f.action)))) throw new Error("A changed target or required fix cannot be a pass candidate.");
   if (status === "ready_for_rereview" && (!changed || round.findings.some(f => f.action === "blocked"))) throw new Error("Rereview requires changed content and no blocked findings.");
