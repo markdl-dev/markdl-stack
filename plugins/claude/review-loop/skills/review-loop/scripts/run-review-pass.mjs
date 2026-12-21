@@ -6,18 +6,23 @@ import { createHash } from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
 import {
   appendFileSync,
+  closeSync,
+  constants,
   existsSync,
+  fstatSync,
   lstatSync,
   mkdirSync,
+  openSync,
   readFileSync,
   readlinkSync,
+  realpathSync,
   readdirSync,
   renameSync,
   statSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, parse, relative, resolve, sep } from "node:path";
 
 const VALID_SCOPES = new Set(["auto", "full", "uncommitted", "since-last"]);
 const ACTIVE_STATUSES = new Set([
@@ -41,6 +46,7 @@ let decisionInput = null;
 let transitionInput = null;
 let requestedMax = null;
 let requestedAccount = null;
+let feedbackFile = null;
 const requestedSettings = {};
 let selectedSettings;
 let reviewerAccount = null;
@@ -99,6 +105,9 @@ for (let index = 0; index < args.length; index += 1) {
     if (requestedAccount) fail("Supply --account only once.", 2);
     try { requestedAccount = validateAccount(value); }
     catch (error) { fail(error.message, 2); }
+  } else if (arg === "--feedback-file") {
+    if (feedbackFile) fail("Supply --feedback-file only once.", 2);
+    feedbackFile = nextValue(arg, index++);
   } else if (!arg.startsWith("-") && requestedBase === null) {
     requestedBase = arg;
   } else {
@@ -434,6 +443,85 @@ function writeJson(path, value) {
   renameSync(temporaryPath, path);
 }
 
+function rejectSymlinkedFeedbackComponents(absolute) {
+  const root = parse(absolute).root;
+  let current = root;
+  try {
+    if (lstatSync(current).isSymbolicLink()) fail("Supplied feedback path must not contain symbolic links.", 2);
+    for (const component of relative(root, absolute).split(sep)) {
+      if (!component) continue;
+      current = join(current, component);
+      if (lstatSync(current).isSymbolicLink()) fail("Supplied feedback path must not contain symbolic links.", 2);
+    }
+  } catch {
+    fail("Supplied feedback is not a readable regular file.", 2);
+  }
+}
+
+function suppliedFeedbackIdentity(path) {
+  const absolute = resolve(repoRoot, path);
+  rejectSymlinkedFeedbackComponents(absolute);
+  let canonical;
+  try { canonical = realpathSync(absolute); }
+  catch { fail("Supplied feedback is not a readable regular file.", 2); }
+  const repoCanonical = realpathSync(repoRoot);
+  const outside = relative(repoCanonical, canonical);
+  if (!outside || (!outside.startsWith(`..${sep}`) && outside !== "..")) {
+    fail("Supplied feedback must be outside the repository so the reviewer cannot receive it in the target.", 2);
+  }
+  const parent = dirname(canonical);
+  const parentToRepo = relative(parent, repoCanonical);
+  if (parentToRepo === "" || (!parentToRepo.startsWith(`..${sep}`) && parentToRepo !== "..")) {
+    fail("Supplied feedback parent must not cover the repository.", 2);
+  }
+  let fd;
+  try { fd = openSync(canonical, constants.O_RDONLY | constants.O_NOFOLLOW); }
+  catch { fail("Supplied feedback is not a safe regular file.", 2); }
+  try {
+    const stats = fstatSync(fd);
+    if (!stats.isFile() || stats.nlink !== 1) fail("Supplied feedback must be an unlinked regular file outside the repository.", 2);
+    const bytes = readFileSync(fd);
+    if (bytes.length === 0) fail("Supplied feedback is empty.", 2);
+    return {
+      version: 2,
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+      bytes: bytes.length,
+      canonical_path_sha256: createHash("sha256").update(canonical).digest("hex"),
+      device: stats.dev,
+      inode: stats.ino,
+      phase: "pending_independent_review",
+    };
+  } finally { closeSync(fd); }
+}
+
+function requireSameSuppliedFeedback(saved, path, action) {
+  if (!saved) return null;
+  if (!path) fail(`Provide the same supplied feedback file before ${action}.`, 6);
+  const current = suppliedFeedbackIdentity(path);
+  if (saved.sha256 !== current.sha256 || saved.bytes !== current.bytes ||
+      saved.canonical_path_sha256 !== current.canonical_path_sha256 ||
+      saved.device !== current.device || saved.inode !== current.inode) {
+    fail("The supplied feedback sealed identity changed; stop before accepting or assessing the pass.", 6);
+  }
+  return current;
+}
+
+function reviewerSandboxProfile(path) {
+  if (process.platform !== "darwin" || !existsSync("/usr/bin/sandbox-exec")) {
+    fail("Supplied feedback requires macOS sandbox-exec reviewer isolation; it is unavailable.", 6);
+  }
+  const feedbackParent = dirname(realpathSync(resolve(repoRoot, path)));
+  const quoted = value => JSON.stringify(value);
+  return [
+    "(version 1)",
+    "(allow default)",
+    `(deny file-read* (subpath ${quoted(feedbackParent)}))`,
+    `(deny file-read* (subpath ${quoted(loopDir)}))`,
+    `(deny file-write* (subpath ${quoted(repoRoot)}))`,
+    `(deny file-write* (subpath ${quoted(feedbackParent)}))`,
+  ].join(" ");
+}
+
 // Every state-changing action holds an exclusive lock from before state is read
 // until the process exits, so a reviewer transition cannot interleave with an
 // in-flight pass or another runner action. Dry runs only read.
@@ -763,6 +851,7 @@ if (!hasCommitted && !hasUncommitted && !assessInput && !resolutionInput && !dec
 }
 if (assessInput) {
   assertContext();
+  requireSameSuppliedFeedback(state.supplied_feedback, feedbackFile, "assessing the report");
   if (state.fingerprint !== fingerprint) fail("Assess the report before editing its target.", 6);
   try { state = assess(state, JSON.parse(readFileSync(assessInput, "utf8")), contentFingerprint); }
   catch (error) { fail(error.message, 6); }
@@ -1195,6 +1284,7 @@ if (
   state.report &&
   existsSync(resolve(repoRoot, state.report))
 ) {
+  requireSameSuppliedFeedback(state.feedback_provenance ?? state.supplied_feedback, feedbackFile, "reusing the review");
   result({
     status: "review_ready",
     pass: state.pass,
@@ -1266,6 +1356,16 @@ if (passBudget !== null && pass > passBudget) {
   process.exit(0);
 }
 const passLabel = String(pass).padStart(2, "0");
+const suppliedFeedback = feedbackFile ? suppliedFeedbackIdentity(feedbackFile) : null;
+const feedbackProvenance = state.feedback_provenance ?? state.supplied_feedback ?? null;
+if (feedbackProvenance && !suppliedFeedback) {
+  fail("Provide the same supplied feedback file for every review pass in this cycle.", 6);
+}
+if (suppliedFeedback && pass !== 1 && !feedbackProvenance) {
+  fail("Supplied feedback may begin only on the independent first pass of a cycle.", 6);
+}
+requireSameSuppliedFeedback(feedbackProvenance, feedbackFile, "starting the reviewer");
+const reviewerSandbox = (suppliedFeedback || feedbackProvenance) ? reviewerSandboxProfile(feedbackFile) : null;
 const reportRelative = `.review-loop-v2/pass-${passLabel}-codex.md`;
 const reportPath = join(repoRoot, reportRelative);
 
@@ -1311,6 +1411,8 @@ codexArgs.splice(1, 0,
   ...modelConfigArgs(selectedSettings),
 );
 
+if (reviewerSandbox) codexArgs.unshift("--sandbox", "read-only", "--ask-for-approval", "on-request");
+
 const baselineSummary = checkpointSummary(baselineCheckpoint);
 const baselineCumulativeCoverage =
   reviewScope === "full" ||
@@ -1344,6 +1446,14 @@ if (dryRun) {
 }
 
 let login;
+if (suppliedFeedback) {
+  state = {
+    ...state,
+    supplied_feedback: pass === 1 ? suppliedFeedback : null,
+    feedback_provenance: feedbackProvenance ?? suppliedFeedback,
+  };
+  writeJson(statePath, state);
+}
 try { login = requireAccountLogin(reviewerAccount, codexBin); }
 catch (error) { fail(error.message, 6); }
 if (ACTIVE_STATUSES.has(state.status) && state.reviewer_identity && state.reviewer_identity !== login.identity_sha256) fail("The active review cycle's signed-in account/workspace changed; restore its original login.", 6);
@@ -1373,11 +1483,15 @@ function finishAttempt(status, extra = {}) {
 
 const outputChunks = [];
 const errorChunks = [];
-const child = spawn(codexBin, codexArgs, {
-  cwd: repoRoot,
-  env: accountEnvironment(reviewerAccount),
-  stdio: ["ignore", "pipe", "pipe"],
-});
+const child = spawn(
+  reviewerSandbox ? "/usr/bin/sandbox-exec" : codexBin,
+  reviewerSandbox ? ["-p", reviewerSandbox, codexBin, ...codexArgs] : codexArgs,
+  {
+    cwd: repoRoot,
+    env: accountEnvironment(reviewerAccount),
+    stdio: ["ignore", "pipe", "pipe"],
+  },
+);
 
 child.stdout.on("data", (chunk) => {
   outputChunks.push(chunk);
@@ -1446,6 +1560,7 @@ try {
 } catch (error) { finishAttempt("discarded", { observed, reason: "login identity unavailable" }); fail(error.message, 6); }
 
 const reviewedAt = new Date().toISOString();
+requireSameSuppliedFeedback(feedbackProvenance ?? state.supplied_feedback, feedbackFile, "writing the review report");
 const reviewerEvidence = { reviewer_provenance: provenance, observed_reviewer: observed, reviewer_attempt: attemptRelative };
 const metadata = {
   ...reviewerMetadata,
@@ -1508,6 +1623,12 @@ state = {
   content_fingerprint: contentFingerprint,
   report: reportRelative,
   reviewed_at: reviewedAt,
+  supplied_feedback: pass === 1
+    ? (suppliedFeedback ? { ...suppliedFeedback, phase: "bound_after_independent_review" } : null)
+    : null,
+  feedback_provenance: suppliedFeedback
+    ? { ...suppliedFeedback, phase: "bound_after_independent_review" }
+    : state.feedback_provenance ?? state.supplied_feedback ?? null,
   history: [
     ...history,
     {
@@ -1540,4 +1661,5 @@ result({
   fingerprint,
   content_fingerprint: contentFingerprint,
   reused: false,
+  supplied_feedback: state.supplied_feedback,
 });

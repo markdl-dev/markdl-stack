@@ -5,6 +5,25 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.6.0 - 2026-12-21
+
+### Changed
+
+- Review Loop for Claude Code and Codex now starts with an independent code
+  review even when you supply an existing report. Before editing, it compares
+  both sets of findings and combines duplicates while preserving their source
+  IDs. A fresh reviewer checks the fixes.
+- When you use `--file`, keep the original report in a separate directory
+  outside the repository. Reviewers cannot read that directory. Review Loop
+  stops if the report changes or goes missing.
+
+**Compatibility:** [Starting from supplied feedback](docs/tools/review-loop.md#start-from-supplied-feedback)
+now requires macOS with `/usr/bin/sandbox-exec` and the Codex CLI. Reviews
+without a supplied report are unchanged.
+
+The Codex skill uses the collection version (0.6.0). The Claude Code plugin
+is version 2.6.0.
+
 ## 0.5.0 - 2026-12-13
 
 ### Changed

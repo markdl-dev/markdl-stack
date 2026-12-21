@@ -16,6 +16,27 @@ or [Codex installation](#install-in-codex), then use the matching trigger above.
 Add `--final` when you want the whole change reviewed before a pull request.
 The model and account defaults are explained below.
 
+## Start from supplied feedback
+
+This mode requires macOS with `/usr/bin/sandbox-exec` and the Codex CLI.
+Save feedback in a dedicated directory outside the repository, for example
+`../review-notes/report.md`. Save pasted text there first. Use `--file` with
+that path. Keep the original file in place until the cycle finishes. Symlinks,
+hard links, and a feedback directory containing the repository are not allowed.
+
+Both runners check the content and path hashes, size, device, and inode.
+They store that metadata rather than copying the report. On every pass the
+reviewer runs with read access denied to the feedback directory and
+`.review-loop-v2/` and write access denied to the repository and feedback
+directory. The sandbox does not hide unrelated copies elsewhere on the host.
+
+The implementer compares the supplied report with the first independent
+review before editing. It merges duplicate findings, keeps their source IDs,
+and requests a fresh review of fixes. Supply the same file on each pass.
+
+Claude also keeps the standalone `/resolve-review --file <path> --auto` processor
+for an existing report. It does not start the fresh-review loop.
+
 ## Do users have to choose a model and account?
 
 Usually, no. The Claude package uses the model and login already configured for

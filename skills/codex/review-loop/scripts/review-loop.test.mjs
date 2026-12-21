@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, mkdirSync, symlinkSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { assess, finish, resume } from './convergence.mjs';
 const dir = dirname(fileURLToPath(import.meta.url));
 const isCodex = existsSync(join(dir, 'review-loop-state.mjs'));
+const canonicalTmpdir = realpathSync(tmpdir());
 const helper = join(dir, isCodex ? 'review-loop-state.mjs' : 'run-review-pass.mjs');
 const check = (id, result = 'fail') => ({ id, result, evidence: `Regression ${id}: expected correct behavior; observed ${result}.` });
 const closed = (id, checks = [check('repro', 'pass')]) => ({ id, checks });
@@ -111,7 +112,7 @@ test('resume resets counters but preserves all outstanding issues and their reta
   let s = round(initial(), [f('core', { priority: 'P1' })], 'A', 'B');
   s = assess(s, { findings: [f('core', { priority: 'P1' }), f('new-at-stop', { priority: 'P1' })] }, 'B');
   assert.equal(s.status, 'convergence_blocked');
-  const folder = mkdtempSync(join(tmpdir(), 'review-loop-decision-'));
+  const folder = mkdtempSync(join(canonicalTmpdir, 'review-loop-decision-'));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
   const decision = join(folder, 'decision.md');
   writeFileSync(decision, 'User authorized a revised attempt, preserving mandatory fixes.');
@@ -141,7 +142,7 @@ test('same content and unassessed or actionable completion cannot bypass guards'
 });
 
 function fixture(t) {
-  const root = mkdtempSync(join(tmpdir(), 'review-loop-v2-test-'));
+  const root = mkdtempSync(join(canonicalTmpdir, 'review-loop-v2-test-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const exec = (cmd, args) => {
     const r = spawnSync(cmd, args, { cwd: root, encoding: 'utf8' });
@@ -160,10 +161,10 @@ function fixture(t) {
   const loop = join(root, '.review-loop-v2');
   mkdirSync(loop);
   // Keep the fake executable outside the reviewed repository.
-  const fakeDir = mkdtempSync(join(tmpdir(), 'review-loop-v2-codex-'));
+  const fakeDir = mkdtempSync(join(canonicalTmpdir, 'review-loop-v2-codex-'));
   t.after(() => rmSync(fakeDir, { recursive: true, force: true }));
   const fake = join(fakeDir, 'codex');
-  writeFileSync(fake, '#!/usr/bin/env node\nconsole.log("[P2] Fixture finding at app.txt:1");\n', { mode: 0o755 });
+  writeFileSync(fake, '#!/usr/bin/env node\nif (process.argv.includes("--sandbox") && process.argv.slice(2, 7).join(" ") !== "--sandbox read-only --ask-for-approval on-request review") throw Error("bad global review flags");\nconsole.log("[P2] Fixture finding at app.txt:1");\n', { mode: 0o755 });
   function call(args, ok = true) {
     const r = spawnSync(process.execPath, [helper, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, REVIEW_LOOP_CODEX_BIN: fake } });
     if (!ok) { assert.notEqual(r.status, 0, r.stdout); return r; }
@@ -182,12 +183,15 @@ function fixture(t) {
     }
     return r;
   }
-  function assessment(findings, extra = {}) {
+  function assessment(findings, extra = {}, feedbackFile = null) {
     const state = JSON.parse(readFileSync(join(loop, 'state.json')));
     const previous = state.convergence?.rounds.at(-1);
     const resolved = (previous?.findings ?? []).filter(old => old.action === 'fix' && !findings.some(f => f.id === old.id)).map(old => closed(old.id, old.checks.map(c => ({ ...c, result: 'pass' }))));
     writeFileSync(join(loop, 'assessment.json'), JSON.stringify({ findings, resolved, ...extra }));
-    return call(isCodex ? ['assess', '--pass', String(currentPass), '--input', '.review-loop-v2/assessment.json'] : ['--assess', '.review-loop-v2/assessment.json']);
+    const feedbackArgs = feedbackFile ? ['--feedback-file', feedbackFile] : [];
+    return call(isCodex
+      ? ['assess', '--pass', String(currentPass), '--input', '.review-loop-v2/assessment.json', ...feedbackArgs]
+      : ['--assess', '.review-loop-v2/assessment.json', ...feedbackArgs]);
   }
   function resolve(status, content) {
     if (content) writeFileSync(join(root, 'app.txt'), content+'\n');
@@ -284,6 +288,105 @@ test('v1 artifacts are untouched and excluded from the review target', t => {
   assert.equal(h.assessment([]).status, 'assessment_ready');
   assert.equal(readFileSync(join(old, 'state.json'), 'utf8'), '{"status":"complete","pass":4}');
   assert.equal(h.resolve('pass_candidate').status, 'pass_candidate');
+});
+
+test('supplied feedback supplements the independent first pass', () => {
+  const skill = readFileSync(join(dir, '..', 'SKILL.md'), 'utf8');
+  const prepare = skill.split('```').find(block => block.includes('review-loop-state.mjs prepare'));
+  assert.ok(prepare, 'expected the preflight prepare command');
+  assert.doesNotMatch(prepare, /--initial-report/);
+  assert.match(skill, /--file [^\n]+independent [^\n]*pass 1/i);
+  assert.match(skill, /paths are mutually\s+exclusive[\s\S]+dispatch-review/i);
+  assert.match(skill, /assess it with the independent pass 1 only[\s\S]+every later pass/i);
+});
+
+test('Codex seals only supplied-feedback identity before the independent pass', { skip: !isCodex }, t => {
+  const h = fixture(t);
+  const feedbackDir = mkdtempSync(join(canonicalTmpdir, 'review-loop-feedback-'));
+  t.after(() => rmSync(feedbackDir, { recursive: true, force: true }));
+  const feedback = join(feedbackDir, 'report.md');
+  const bytes = Buffer.from('[P1] caller-only supplied finding\n');
+  writeFileSync(feedback, bytes);
+
+  const prepared = h.call(['prepare', '--feedback-file', feedback]);
+  assert.equal(prepared.status, 'prepared');
+  assert.equal(prepared.supplied_feedback.phase, 'pending_independent_review');
+  assert.equal(prepared.supplied_feedback.bytes, bytes.length);
+  const stateBefore = readFileSync(join(h.loop, 'state.json'), 'utf8');
+  assert.match(stateBefore, /pending_independent_review/);
+  assert.doesNotMatch(stateBefore, /caller-only supplied finding/);
+
+  writeFileSync(join(h.loop, 'raw.md'), '[P2] independent finding');
+  const reviewed = h.call(['dispatch-review', '--pass', '1', '--feedback-file', feedback]);
+  assert.equal(reviewed.supplied_feedback.phase, 'bound_after_independent_review');
+  const stateAfter = readFileSync(join(h.loop, 'state.json'), 'utf8');
+  assert.match(stateAfter, /bound_after_independent_review/);
+  assert.doesNotMatch(stateAfter, /caller-only supplied finding/);
+});
+
+test('supplied feedback stays bound and isolated through a confirmation pass', { skip: !isCodex || process.platform !== 'darwin' }, t => {
+  const h = fixture(t);
+  const feedbackDir = mkdtempSync(join(canonicalTmpdir, 'review-loop-feedback-'));
+  t.after(() => rmSync(feedbackDir, { recursive: true, force: true }));
+  const feedback = join(feedbackDir, 'report.md');
+  writeFileSync(feedback, '[P1] caller-only finding');
+  let state = h.call(['prepare', '--feedback-file', feedback]);
+  state = h.call(['dispatch-review', '--pass', String(state.pass), '--feedback-file', feedback]);
+  assert.equal(state.status, 'review_ready');
+  writeFileSync(join(h.loop, 'assessment.json'), JSON.stringify({ findings: [], resolved: [] }));
+  h.call(['assess', '--pass', '1', '--input', '.review-loop-v2/assessment.json', '--feedback-file', feedback]);
+  writeFileSync(join(h.root, 'app.txt'), 'fixed\n');
+  writeFileSync(join(h.root, '.review-loop-v2/pass-1-resolution.md'), 'Evidence and verification.\nREADY_FOR_REREVIEW\n');
+  h.call(['resolve', '--pass', '1', '--status', 'ready_for_rereview', '--resolution', '.review-loop-v2/pass-1-resolution.md']);
+  state = h.call(['prepare', '--feedback-file', feedback]);
+  assert.equal(state.pass, 2);
+  assert.match(h.call(['record-review', '--pass', '2', '--input', '.review-loop-v2/raw.md'], false).stderr, /runner-owned dispatch-review/i);
+  state = h.call(['dispatch-review', '--pass', '2', '--feedback-file', feedback]);
+  assert.equal(state.status, 'review_ready');
+  const persisted = JSON.parse(readFileSync(join(h.loop, 'state.json')));
+  assert.equal(persisted.feedback_provenance.sha256.length, 64);
+  assert.equal(persisted.supplied_feedback, null);
+});
+
+test('symlinked feedback parents are rejected before state or report creation', t => {
+  const h = fixture(t);
+  const feedbackDir = mkdtempSync(join(canonicalTmpdir, 'review-loop-feedback-'));
+  const symlinkParent = join(canonicalTmpdir, `review-loop-feedback-link-${process.pid}-${Date.now()}`);
+  t.after(() => rmSync(feedbackDir, { recursive: true, force: true }));
+  t.after(() => rmSync(symlinkParent, { recursive: true, force: true }));
+  writeFileSync(join(feedbackDir, 'report.md'), '[P1] symlinked parent');
+  symlinkSync(feedbackDir, symlinkParent, 'dir');
+  const feedback = join(symlinkParent, 'report.md');
+
+  const failed = h.call(isCodex
+    ? ['prepare', '--feedback-file', feedback]
+    : ['--feedback-file', feedback], false);
+  assert.match(failed.stderr, /symbolic link/i);
+  assert.doesNotMatch(failed.stderr, new RegExp(symlinkParent.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.doesNotMatch(failed.stderr, new RegExp(feedbackDir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.equal(existsSync(join(h.loop, 'state.json')), false);
+  assert.equal(existsSync(join(h.loop, 'pass-01-codex.md')), false);
+});
+
+test('Codex rejects supplied feedback inside the reviewer repository', { skip: !isCodex }, t => {
+  const h = fixture(t);
+  const feedback = join(h.root, 'private-review.md');
+  writeFileSync(feedback, '[P1] private feedback');
+  const failed = h.call(['prepare', '--feedback-file', feedback], false);
+  assert.match(failed.stderr, /outside the repository/i);
+});
+
+test('Codex requires the sealed external feedback on resume and before accepting pass 1', { skip: !isCodex }, t => {
+  const h = fixture(t);
+  const feedbackDir = mkdtempSync(join(canonicalTmpdir, 'review-loop-feedback-'));
+  t.after(() => rmSync(feedbackDir, { recursive: true, force: true }));
+  const feedback = join(feedbackDir, 'report.md');
+  writeFileSync(feedback, 'first bytes');
+  h.call(['prepare', '--feedback-file', feedback]);
+  assert.match(h.call(['prepare'], false).stderr, /same supplied feedback/i);
+  writeFileSync(feedback, 'changed bytes');
+  writeFileSync(join(h.loop, 'raw.md'), '[P2] independent finding');
+  assert.match(h.call(['dispatch-review', '--pass', '1', '--feedback-file', feedback], false).stderr, /sealed identity changed/i);
 });
 
 test('an imported report is used only once, then requests a fresh review', { skip: !isCodex }, t => {

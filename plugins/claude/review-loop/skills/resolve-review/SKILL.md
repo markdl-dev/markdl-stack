@@ -89,6 +89,27 @@ Proceed only on `assessment_ready`. On `convergence_blocked`, stop and return th
 cycle evidence to the orchestrator (or user when invoked directly). Keep this history out
 of reviewer prompts. Standalone pasted/file workflows retain their existing behavior.
 
+### Supplied feedback paired with an independent pass 1
+
+Only when automated input is `.review-loop-v2/pass-01-codex.md` and state has a bound
+supplied-feedback digest may the implementer read the caller-retained external feedback
+alongside that Codex report. Re-hash the external file and require the recorded SHA-256
+and byte count before using it; stop with `BLOCKED` on absence or mismatch. The repository
+contains neither its path nor plaintext.
+
+For pass 1, parse and validate both sources together after the independent report is
+recorded, even if either says `No findings.` Preserve every supplied-feedback and Codex
+source ID in the assessment and resolution. Namespace origin IDs, for example
+`supplied:R-17` and `codex:R-17`; equal local IDs do not make one source overwrite the
+other. Map duplicate reports to one distinct issue identity, retain source evidence and
+digest provenance, and assess that distinct issue once. Include recorded baseline-check
+failures. Leave the independent report intact.
+
+Before any fix, test, formatting, or other target edit, save the combined assessment and
+run the helper once. Proceed only on `assessment_ready`; `convergence_blocked` stops edits
+and new reviewers. Do not give either source, prior resolution arguments, or the ledger to
+the Codex reviewer.
+
 ### Pass-Aware Priority Policy
 
 Apply this policy only to automated input from `.review-loop-v2/pass-N-codex.md`. Read `N` from the filename or report metadata. If the pass number is missing or inconsistent, treat the report as pass 1.

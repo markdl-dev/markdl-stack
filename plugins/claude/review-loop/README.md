@@ -72,6 +72,32 @@ validate and fix findings. Personal installation exposes the shorter
 `/review-loop` and `/resolve-review` commands. Choose one installation method to
 avoid duplicate entries.
 
+## Start from supplied feedback
+
+Use a nonempty, single-link regular file outside the repository:
+
+```text
+/review-loop --file ../review-notes/report.md --final
+```
+
+For a plugin installation, use
+`/review-loop:review-loop --file ../review-notes/report.md --final`.
+Pasted feedback must be placed by the caller in such a file first.
+
+This mode requires macOS with `/usr/bin/sandbox-exec`. Use a dedicated
+feedback directory that does not contain the repository. The runner checks
+content and path hashes, size, device, and inode instead of copying the report.
+Keep the same file in place and provide it on every pass.
+
+The sandbox denies the reviewer reads of the feedback directory and
+`.review-loop-v2/` and writes to the repository and feedback directory.
+Claude assesses the supplied report alongside the first independent review,
+retains source IDs for duplicate findings, and requests a fresh review of fixes.
+
+Use `/resolve-review --file ../review-notes/report.md --auto` when you only want
+to assess and fix an existing report without starting Review Loop. The plugin
+form is `/review-loop:resolve-review` with the same arguments.
+
 ## Model and account settings are optional
 
 The default uses your normal Codex configuration and login. Model access and
