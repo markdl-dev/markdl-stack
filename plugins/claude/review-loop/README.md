@@ -142,7 +142,7 @@ for profile setup, environment overrides, and migration from earlier versions.
 | `/review-loop --base develop` | Compare against a specific branch. |
 | `/review-loop --final` | Review the full proposed change. |
 | `/review-loop --scope uncommitted` | Review only working-tree changes. |
-| `/review-loop --max-passes 6` | Set an optional total pass budget. |
+| `/review-loop --max-passes 6` | Limit the cycle to six passes including confirmation. |
 | `/review-loop --account work` | Use a named profile you have configured. |
 | `/review-loop --model YOUR_MODEL_ID --reasoning high` | Override reviewer settings for a new cycle. |
 | `/review-loop --change-reviewer .review-loop-v2/decision.md --model YOUR_MODEL_ID` | Record an authorized reviewer change for the active cycle. |
@@ -162,10 +162,15 @@ arguments.
 5. Claude applies valid fixes and runs the relevant project checks. Changed code
    goes through another fresh review.
 
-A round ending does not mean the review is finished. There is no default pass
-cap. Fixes can continue while there is evidence of progress; an explicit
-`--max-passes` adds a budget. The loop asks for a decision when it detects a
-cycle or exhausts that budget.
+Reviews continue without a default cap while fixes make verified progress.
+Use `--max-passes 7` for seven total passes including confirmation. A saved
+limit persists across retries. To remove a saved limit, including five from
+an earlier build, request `--max-passes unlimited` on the next pass.
+
+The implementer pauses before edits when a family keeps recurring, fixes
+concentrate in one component or repeated passes show little material progress.
+It records the cause and next step before continuing. A detected cycle still
+requires a user decision. P0/P1 fixes and confirmation remain mandatory.
 
 ## Priorities and circular fixes
 

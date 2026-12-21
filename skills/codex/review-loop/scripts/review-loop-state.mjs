@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { assess, finish, resume, stopResult } from "./convergence.mjs";
+import { assess, assessmentResult, finish, resume, stopResult } from "./convergence.mjs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import {
@@ -597,6 +597,14 @@ function completionResult(entry, fromCheckpoint = false) {
   };
 }
 
+function budgetExhausted(pass, maxPasses = state.pass_budget ?? null) {
+  if (maxPasses === null || pass <= maxPasses) return false;
+  emit({ status: "max_passes_reached", attempted_pass: pass, max_passes: maxPasses,
+    branch_ready: false, decision_required: true,
+    reason: "Pass budget exhausted. Obtain explicit approval for a larger total before another review." });
+  return true;
+}
+
 function prepare(args) {
   const options = optionParser(args, {
     values: ["--base", "--scope", "--max-passes", "--initial-report", "--feedback-file"],
@@ -612,8 +620,9 @@ function prepare(args) {
     fail("--final conflicts with a non-full --scope value.", 2);
   }
   if (finalReview) requestedScope = "full";
-  const requestedMax = options["--max-passes"] === undefined ? undefined
-    : parsePositiveInteger(options["--max-passes"], "--max-passes");
+  const limit = options["--max-passes"];
+  const requestedMax = limit === undefined ? undefined
+    : limit === "unlimited" ? null : parsePositiveInteger(limit, "--max-passes");
   const base = detectBase(options["--base"]);
   let context = repositoryContext(base);
   const suppliedFeedback = options["--feedback-file"] === undefined
@@ -671,8 +680,16 @@ function prepare(args) {
       6,
     );
   }
+  // Ignore legacy max_passes: older versions silently assigned four to every cycle.
+  const maxPasses = requestedMax === undefined ? (state.pass_budget ?? null) : requestedMax;
+  function persistRequestedBudget() {
+    if (options["--dry-run"] || requestedMax === undefined || state.pass_budget === maxPasses) return;
+    state = { ...state, pass_budget: maxPasses };
+    writeJson(statePath, state);
+  }
   if (state.status === "review_ready") {
     requireSameSuppliedFeedback(state.feedback_provenance ?? state.supplied_feedback, options["--feedback-file"], "reusing the review");
+    persistRequestedBudget();
     emit({
       status: "review_ready",
       pass: state.pass,
@@ -688,6 +705,8 @@ function prepare(args) {
   }
   if (state.status === "prepared") {
     requireSameSuppliedFeedback(state.feedback_provenance ?? state.supplied_feedback, options["--feedback-file"], "resuming the review");
+    persistRequestedBudget();
+    if (budgetExhausted(state.pass, maxPasses)) return;
     emit({
       status: "prepared",
       pass: state.pass,
@@ -792,14 +811,7 @@ function prepare(args) {
     }
   }
 
-  // Ignore legacy max_passes: older versions silently assigned four to every cycle.
-  const maxPasses = requestedMax ?? state.pass_budget ?? null;
   const pass = state.status === "ready_for_rereview" ? Number(state.pass) + 1 : 1;
-  if (maxPasses !== null && pass > maxPasses) {
-    emit({ status: "max_passes_reached", attempted_pass: pass, max_passes: maxPasses,
-      reason: "The user-selected budget is exhausted; a confirming pass is still required." });
-    return;
-  }
   const provenance = state.feedback_provenance ?? state.supplied_feedback ?? null;
   if (provenance && !suppliedFeedback) {
     fail("Provide the same supplied feedback file for every review pass in this cycle.", 6);
@@ -810,6 +822,9 @@ function prepare(args) {
   if (options["--initial-report"] !== undefined && suppliedFeedback) {
     fail("--initial-report cannot be combined with supplied feedback.", 2);
   }
+  requireSameSuppliedFeedback(provenance, options["--feedback-file"], "preparing the next pass");
+  if (pass > 1) persistRequestedBudget();
+  if (budgetExhausted(pass, maxPasses)) return;
   const completionScope = reviewScope === "full" ? "full" : "incremental";
   const reviewedFrom = reviewScope === "full"
     ? context.mergeBase
@@ -907,6 +922,7 @@ function recordReview(args) {
   if (state.status !== "prepared" || state.pass !== pass) {
     fail(`Pass ${pass} is not the currently prepared review pass.`, 6);
   }
+  if (budgetExhausted(pass)) return;
   const input = options["--input"];
   if (input === undefined) fail("--input is required.", 2);
   if (state.feedback_provenance ?? state.supplied_feedback) {
@@ -944,6 +960,7 @@ function dispatchReview(args) {
   if (state.status !== "prepared" || state.pass !== pass || !feedbackProvenance) {
     fail(`Pass ${pass} is not a supplied-feedback review awaiting isolated dispatch.`, 6);
   }
+  if (budgetExhausted(pass)) return;
   requireSameSuppliedFeedback(feedbackProvenance, options["--feedback-file"], "dispatching the reviewer");
   const context = repositoryContext(safeBase(state.base));
   if (context.fingerprint !== state.review_fingerprint) {
@@ -1077,7 +1094,7 @@ function assessPass(args) {
   try { state = assess(state, JSON.parse(readableFile(options["--input"], "Assessment")), context.contentFingerprint); }
   catch (error) { fail(error.message, 6); }
   writeJson(statePath, state);
-  emit(state.status === "convergence_blocked" ? stopResult(state) : { status: "assessment_ready", pass: state.pass });
+  emit(assessmentResult(state));
 }
 
 function resumeCycle(args) {

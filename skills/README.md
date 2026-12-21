@@ -7,6 +7,13 @@ See [Adopt a skill](../docs/adopting-skills.md) for installation, example prompt
 and selecting our adaptation or upstream. Adapted skills include their original
 license and PROVENANCE.md. Keep the full directory together.
 
+## Engineering standards
+
+[Go Backend Standards](go-backend-standards/SKILL.md) works on its own.
+Use [Standards Resource Review](standards-resource-review/SKILL.md) to
+evaluate new evidence and [Standards System Creator](standards-system-creator/SKILL.md)
+to scaffold another domain. See [setup and verification](../docs/tools/standards.md).
+
 ## Prompt preparation
 
 [Improve Prompt](improve-prompt/SKILL.md) turns an idea or draft into a clearer

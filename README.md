@@ -6,14 +6,14 @@ I'm Mark DL. This is my working spellbook: skills I use in projects and a few
 I'm still trying. Install shared skills directly in compatible agents;
 harness-specific tools have separate packages.
 
-Collection version: [0.6.0](VERSION) · [Changelog](CHANGELOG.md).
+Collection version: [0.7.0](VERSION) · [Changelog](CHANGELOG.md).
 Plugins keep their own manifest versions.
 
 <img src="assets/catalog.svg" alt="Mark's mage beside five catalog groups: working on a feature, review and verification, fixing a bug, use as needed, and trying out." width="960" />
 
 [Working on a feature](#working-on-a-feature) · [Review and verification](#review-and-verification) ·
 [Fixing a bug](#fixing-a-bug) · [Use as needed](#use-as-needed) · [Trying out](#trying-out) ·
-[Install](#install-what-you-need) · [Documentation and attribution](#documentation-and-attribution)
+[Engineering standards](#engineering-standards) · [Install](#install-what-you-need) · [Documentation and attribution](#documentation-and-attribution)
 
 <a id="catalog"></a>
 
@@ -78,14 +78,17 @@ varies by integration; the examples use the dotted form.
 
 ### Use as needed
 
-Get a session ready, try an idea, reflect on the work, or edit prose.
+For help choosing a standards skill, see [Engineering standards](#engineering-standards).
 
 | Name | Trigger / usage | Description | Type | Author / source |
 | --- | --- | --- | --- | --- |
+| [Go Backend Standards](skills/go-backend-standards/SKILL.md) | `/go-backend-standards` | Review Go HTTP services and JSON APIs offline using Mark DL's defaults. Keep your project's conventions when you apply the standards. Spec Kit is optional. | Skill | Mark DL |
 | [Improve Prompt](skills/improve-prompt/SKILL.md) | `/improve-prompt` | Turn a rough idea or draft into a clear prompt, then review it before use. Works for everyday tasks and Spec Kit. | Skill | Mark DL; [guidance credits](skills/improve-prompt/PROVENANCE.md) |
 | [Prototype](https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md) | `/prototype` | Explore a design question with a throwaway prototype. | Skill | [Matt Pocock](https://github.com/mattpocock/skills) |
 | [Retro](https://github.com/mattpocock/skills/blob/main/skills/engineering/retro/SKILL.md) | `/retro` | After a coding session, identify useful improvements to instructions, automated checks, and tool use. | External skill | [Matt Pocock](https://github.com/mattpocock/skills) |
 | [Spec Kit](docs/tools/spec-kit.md) | `/speckit.specify`, `/speckit.plan`, `/speckit.tasks`, etc. | Develop features through specifications, plans, and tasks. | External tool | [GitHub](https://github.com/github/spec-kit) |
+| [Standards Resource Review](skills/standards-resource-review/SKILL.md) | `/standards-resource-review` | Check whether a new source adds to or conflicts with an existing rule before you change it. | Skill | Mark DL |
+| [Standards System Creator](skills/standards-system-creator/SKILL.md) | `/standards-system-creator` | Draft a reusable skill and standards for another language or framework. See [creator prerequisites](docs/tools/standards.md#create-a-new-system). | Skill | Mark DL |
 | [Start Session](skills/start-session/SKILL.md) | `/start-session` | Work on tickets in parallel with one Git worktree per ticket. Check existing work, then add a ticket key to create or reuse its checkout. | Skill | Mark DL |
 | [Unslop](https://github.com/poteto/noodle/blob/main/.agents/skills/unslop/SKILL.md) | `/unslop` | When prose feels stiff, remove filler and AI writing habits while preserving meaning and voice. | External skill | [poteto](https://github.com/poteto/noodle) |
 
@@ -152,6 +155,32 @@ These are examples. Pick the parts you need.
   Run your app's verification skill to check user flows, and use
   `/maintain-verification-skill` when its saved checks need updating.
 
+### Engineering standards
+
+Go Backend Standards covers the defaults I use for Go services. Your project's
+decisions come first. If `chi` already works for your team, keep it. A handler that exposes
+SQL details to clients needs a fix whichever router you use.
+
+For a Go service, [install](#install-what-you-need) just Go Backend Standards.
+It works offline. Run either prompt in the service repository. In Claude,
+replace the leading `$` with `/`.
+
+- Before merging a change, try `$go-backend-standards review our JSON handlers. Respect our architecture, explain the impact of each finding, and cite the rule IDs. Leave files unchanged.`
+- To give future contributors the same guidance, ask `$go-backend-standards apply the HTTP and JSON API standards. Keep our router and document local exceptions.`
+  This copies the relevant files into `docs/standards/` and adds a pointer in
+  `AGENTS.md`. Ask for a refresh when you want to pick up later changes.
+
+When you find a useful article, open the checkout where you maintain the
+standards and attach the article or your notes. Try
+`$standards-resource-review compare these notes on test doubles with our Go standards. Show which rules already cover them and propose changes only.`
+The [Go topic map](skills/go-backend-standards/TOPICS.md) helps you find the
+existing rule before adding another one.
+
+Starting standards for a different stack? Follow the
+[creator setup](docs/tools/standards.md#create-a-new-system), then try
+`$standards-system-creator preview a Rust standards skill with a testing topic. Show where the files would go without writing them.`
+The generated standards stay in draft until you approve and validate them.
+
 ### A shortcut I use
 
 I used to spell out the same feature flow for each ticket in Claude. Using today's
@@ -170,6 +199,7 @@ your project, you can save it as a skill too.
 
 ## Documentation and attribution
 
+- [Engineering standards guide](docs/tools/standards.md) covers setup, source review, and how to maintain rule IDs.
 - [Review Loop guide](docs/tools/review-loop.md): installation, accounts, models,
   invocation, and upgrading existing installations.
 - [App verification walkthrough](docs/tools/verification-skills.md): generate,

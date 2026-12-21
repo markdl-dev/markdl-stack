@@ -5,79 +5,108 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.7.0 - 2026-12-21
+
+### Added
+
+- Go Backend Standards includes Mark DL's defaults for Go services and
+  project templates. You can review a service offline and keep the conventions
+  your project already uses. The topic map links 41 topics to 170 practice IDs
+  so you can trace a recommendation back to its rule.
+  Version 0.2.1 clarifies that you only commit `go.sum` when Go generates it.
+- Standards Resource Review compares articles, code, or notes with the rules
+  you already use. It flags conflicts and proposes changes for your approval.
+- Standards System Creator uses OpenAI's skill-creator to draft a skill and
+  a set of standards for a new domain. Its validator checks that each rule
+  has an owner and a way to verify it.
+
+### Changed
+
+- Review Loop for Codex and Claude Code (plugin 2.7.0) now pauses before
+  editing when related issues keep coming back, fixes concentrate in one
+  component, or successive passes make little progress. The agent records
+  what it found and how to proceed. A circular fix still needs your decision.
+- Reviews continue by default while fixes make progress. `--max-passes N`
+  limits the total, including the confirming review. Use
+  `--max-passes unlimited` to clear a saved limit without losing review history.
+- Both runners prevent downgrades of unresolved P0 and P1 findings on retry.
+
 ## 0.6.0 - 2026-12-21
 
 ### Changed
 
-- Review Loop for Claude Code and Codex now starts with an independent code
-  review even when you supply an existing report. Before editing, it compares
-  both sets of findings and combines duplicates while preserving their source
-  IDs. A fresh reviewer checks the fixes.
-- When you use `--file`, keep the original report in a separate directory
-  outside the repository. Reviewers cannot read that directory. Review Loop
-  stops if the report changes or goes missing.
+- Review Loop now starts with an independent review even when you supply a
+  report. Before editing, it compares the findings and merges duplicates,
+  keeping the IDs from both sources. A fresh reviewer checks the fixes.
+- With `--file`, keep the original report in a separate directory outside
+  the repository. Reviewers can't read that directory. The loop stops if
+  the report changes or goes missing.
 
-**Compatibility:** [Starting from supplied feedback](docs/tools/review-loop.md#start-from-supplied-feedback)
-now requires macOS with `/usr/bin/sandbox-exec` and the Codex CLI. Reviews
-without a supplied report are unchanged.
+[Reviewing with a supplied report](docs/tools/review-loop.md#start-from-supplied-feedback)
+requires macOS, `/usr/bin/sandbox-exec`, and the Codex CLI. Requirements for
+reviews without a report haven't changed.
 
-The Codex skill uses the collection version (0.6.0). The Claude Code plugin
-is version 2.6.0.
+This release includes the Codex skill 0.6.0 and the Claude Code plugin 2.6.0.
 
 ## 0.5.0 - 2026-12-13
 
 ### Changed
 
-- Improve Prompt clarifies wording without adding deliverables, source restrictions,
-  or reporting rules. It also preserves stated preferences for critique,
-  recommendations, questions, and progress updates. Draft modes and execution
-  approval rules are unchanged.
+- Improve Prompt keeps your preferences for critique, recommendations,
+  questions, and progress updates when it rewrites a request. It no longer
+  adds deliverables, restrictions on sources, or reporting rules you didn't
+  ask for. Draft modes and approval rules stay the same.
 
 ### Added
 
-- Project-local Improve Prompt verifier with isolated Codex drives, retained
-  responses and traces, offline helper tests, and required semantic review. It
-  covers public Improve Prompt snapshots, not native Claude, hidden guides,
-  approval continuation, the whole stack, or full-conversation copy-only behavior.
-- Release-metadata checks for version consistency and dated, numbered changelog
-  sections.
+- A verifier in this repository tests a copy of the public Improve Prompt
+  skill in isolated Codex sessions. It saves responses and traces for a
+  required review of whether each draft preserves the user's intent.
+  The verifier also includes offline tests for its helpers.
+
+  These checks cover Improve Prompt alone. They skip native Claude sessions,
+  private guides, and execution after approval. For copy-only requests, the
+  verifier checks the final answer. Earlier messages may include a preface.
+- Release checks compare the version in `VERSION`, the README, and the
+  latest changelog entry. They also check that each release has a date
+  and version number.
 
 ### Fixed
 
-- Removed the Unreleased section and the contributor and agent instructions that
-  recreated it. Published changes now require a new numbered collection release.
+- Removed the Unreleased section and the instructions that kept bringing
+  it back. Each new batch of published changes gets a numbered release.
 
 ## 0.4.1 - 2026-12-11
 
-Review Loop for Claude is version 2.5.1.
-
 ### Fixed
 
-- Separate ordinary blocked reviews from convergence stops in Claude Review
-  Loop instructions. Record an ordinary blocked resolution before applying the
-  user's answer so its baseline captures the blocked state. A subsequent pass
-  requires a changed review target; decision-file resume remains reserved for
-  convergence stops. Runner behavior is unchanged.
+- The Claude Code Review Loop plugin (2.5.1) now explains how to handle
+  two kinds of stops. For an ordinary blocker, record the blocked state
+  before applying the user's answer. The review target must change before
+  the next pass. Reserve decision files for convergence stops, such as
+  repeated fixes that undo each other. The runner itself hasn't changed.
 
 ## 0.4.0 - 2026-12-11
 
 ### Added
 
-- Improve Prompt under Use as needed, with a bundled prompting guide, optional
-  Spec Kit preparation, and explicit draft approval before execution. Private
-  guide configuration stays outside the published package.
-- Steerability guidance for preserving qualifications during style changes,
-  clarifying vague goals, checking dependent results, treating embedded source
-  instructions as data, selecting precision tools, and correcting missed goals.
-  Source credits and repeatable review scenarios accompany the skill.
+- Improve Prompt joins the catalog under Use as needed. It includes a
+  prompting guide and can prepare a request for Spec Kit. You approve the
+  draft before the agent acts on it. Personal guide settings stay private.
+- The guide explains how to keep caveats when changing tone, clarify vague
+  goals, and correct a draft that misses the point. It also covers choosing
+  tools for precise work, checking results before relying on them, and
+  treating instructions inside source material as data. The skill includes
+  source credits and repeatable review scenarios.
 
 ### Fixed
 
-- Improve Prompt selects its output mode before drafting, reads personal guide
-  configuration directly through skill symlinks, and keeps unsupported
-  requirements outside the ready-to-use prompt. Verification requests must
-  support their claimed result. Both independent judges approved the corrected
-  drafting workflow after fresh Codex and Claude checks.
+- Improve Prompt now chooses the output mode before drafting and finds
+  personal guide settings even when the skill is installed through a
+  symlink. It leaves unsupported requirements out of the finished prompt.
+- When the prompt asks for verification, the requested checks must support
+  the conclusion. Two independent reviewers approved the revised drafting
+  workflow after fresh checks in Codex and Claude.
 
 ## 0.3.0 - 2026-11-29
 

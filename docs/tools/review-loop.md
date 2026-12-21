@@ -16,6 +16,19 @@ or [Codex installation](#install-in-codex), then use the matching trigger above.
 Add `--final` when you want the whole change reviewed before a pull request.
 The model and account defaults are explained below.
 
+## Pass budget and reassessment
+
+Reviews continue without a default cap while fixes make verified progress.
+Use `--max-passes 7` for seven total passes including confirmation. A saved
+limit persists across retries. To remove a saved limit, including five from
+an earlier build, request `--max-passes unlimited` on the next pass.
+
+The implementer pauses before edits when a family keeps recurring, fixes
+concentrate in one component or repeated passes show little material progress.
+It records the cause and next step before continuing. A detected cycle still
+requires a user decision. P0/P1 fixes and confirmation remain mandatory.
+See the [signal thresholds and examples](../../skills/codex/review-loop/references/convergence-policy.md#reassess-before-further-fixes).
+
 ## Start from supplied feedback
 
 This mode requires macOS with `/usr/bin/sandbox-exec` and the Codex CLI.

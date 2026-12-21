@@ -85,6 +85,9 @@ node <plugin-directory>/skills/review-loop/scripts/run-review-pass.mjs \
   --assess .review-loop-v2/pass-N-assessment.json
 ```
 
+On `reassessment_required`, pause before edits. Follow the
+[reassessment policy](../review-loop/references/convergence-policy.md#reassess-before-further-fixes)
+and repeat the same assessment with the analysis and next step recorded.
 Proceed only on `assessment_ready`. On `convergence_blocked`, stop and return the exact
 cycle evidence to the orchestrator (or user when invoked directly). Keep this history out
 of reviewer prompts. Standalone pasted/file workflows retain their existing behavior.

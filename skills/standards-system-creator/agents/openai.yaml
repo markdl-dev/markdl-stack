@@ -1,0 +1,4 @@
+interface:
+  display_name: "Standards System Creator"
+  short_description: "Create reusable engineering standards systems"
+  default_prompt: "Use $standards-system-creator to create a reusable standards system for Rust."

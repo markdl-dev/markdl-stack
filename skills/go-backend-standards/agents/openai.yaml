@@ -1,0 +1,4 @@
+interface:
+  display_name: "Go Backend Standards"
+  short_description: "Review Go services with project conventions in mind"
+  default_prompt: "Use $go-backend-standards to review this service against Mark DL's defaults. Respect our architecture, explain the impact of each finding, and flag conflicts before suggesting changes."

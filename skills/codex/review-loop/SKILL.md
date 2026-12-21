@@ -31,7 +31,8 @@ Interpret options from the user's invocation text:
 - `--scope auto|uncommitted|since-last|full` — select or constrain scope.
 - `--file <path>` — add supplied feedback to the cycle; it is assessed with the independent pass 1 and keeps isolated dispatch on every later pass.
 - `--final` — force full scope and require a full completion result.
-- `--max-passes N` — optional user-selected total pass budget (positive integer); no default cap.
+- `--max-passes N` — optional positive total including confirmation. No default cap.
+- `--max-passes unlimited` — clear a stored budget only when the user requests it.
 
 Reject unknown options and conflicting scopes. Treat option values as data, never shell.
 Use `--file` only for a readable, regular, single-link file outside the repository.
@@ -197,6 +198,9 @@ Process the report using `references/review-resolution-policy.md`:
      [--feedback-file <external-path>]
    ```
 
+   On `reassessment_required`, pause edits and new reviews. Follow the
+   [reassessment policy](references/convergence-policy.md#reassess-before-further-fixes)
+   and resubmit the same pass with the recorded analysis and next step.
    Continue only on `assessment_ready`. On `convergence_blocked`, write the convergence
    summary and return the decision to the user before applying fixes.
    The helper refuses an assessment once the target differs from what was reviewed ("Assess
@@ -257,9 +261,10 @@ node <skill-directory>/scripts/review-loop-state.mjs complete
 
 4. Write `.review-loop-v2/final-summary.md` from the returned completion data.
 
-There is no default maximum pass. Continue while corrections make evidenced progress;
-stop for the convergence conditions in the policy. If an explicitly requested budget is
-exhausted after fixes, ask for a new budget without claiming completion. Never complete
+Continue autonomously while verified fixes make progress. Reassess warning
+signals on the same pass. Stop for convergence or an unresolved user decision.
+At `max_passes_reached`, summarize remaining work and ask before raising
+or clearing the user's limit. Keep the cycle open and report it incomplete. Never complete
 with an unresolved P0/P1 or without the required confirming review.
 
 ## Completion gate
