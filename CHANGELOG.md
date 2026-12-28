@@ -5,6 +5,19 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.7.1 - 2026-12-28
+
+### Fixed
+
+- Review Loop self-tests for Claude Code and Codex now create temporary
+  repositories without relying on your personal Git configuration.
+
+### Added
+
+- CI runs both offline suites on Ubuntu 24.04 and macOS. The
+  [Ubuntu guide](docs/tools/review-loop.md#ubuntu-2404) explains how to
+  diagnose setup failures and which reviews still require macOS.
+
 ## 0.7.0 - 2026-12-21
 
 ### Added
