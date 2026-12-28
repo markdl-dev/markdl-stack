@@ -9,6 +9,18 @@ policy. Pick the one for the session where you do the implementation work.
 | Claude Code, plugin | [Plugin setup](../../plugins/claude/review-loop/README.md#plugin-install) | `/review-loop:review-loop` | A fresh Codex CLI process |
 | Codex | [Codex skill](../../skills/codex/review-loop/SKILL.md) | `$review-loop` | A fresh, read-only Codex subagent |
 
+## Ubuntu 24.04
+
+The offline tests exercise ordinary review and resume with fixture reports.
+They do not authenticate a live reviewer. Ordinary review does not require
+macOS. Supplied feedback (`--file`) does: on Ubuntu, the runner refuses
+dispatch with exit 6. Never drop the file to resume a feedback-bound cycle.
+Use macOS for that workflow.
+
+If many tests fail together, check the first failing command. A failure at
+`git init` happens before any reviewer starts. The tests now isolate their
+temporary repositories from your Git configuration.
+
 ## Get started
 
 Follow the [Claude installation](../../plugins/claude/review-loop/README.md#get-started)

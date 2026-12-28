@@ -279,11 +279,17 @@ test('same content and unassessed or actionable completion cannot bypass guards'
   assert.equal(assess(initial(), { findings: [], stop_reason: 'Semantic oscillation', stop_evidence: 'Pass 1 and 3 restore the same contract' }, 'A').status, 'convergence_blocked');
 });
 
+const isolationSkip = process.platform === 'darwin' ? false : 'requires macOS sandbox-exec';
+
 function fixture(t) {
+  // Never inherit a caller's Git worktree, index, config overrides or hooks.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+  env.GIT_CONFIG_GLOBAL = '/dev/null';
+  env.GIT_CONFIG_NOSYSTEM = '1';
   const root = mkdtempSync(join(canonicalTmpdir, 'review-loop-v2-test-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const exec = (cmd, args) => {
-    const r = spawnSync(cmd, args, { cwd: root, encoding: 'utf8' });
+    const r = spawnSync(cmd, args, { cwd: root, env, encoding: 'utf8' });
     assert.equal(r.status, 0, `${cmd} ${args.join(' ')}: ${r.stderr}`);
     return r.stdout;
   };
@@ -308,7 +314,7 @@ function fixture(t) {
   const token = 'fixture.' + Buffer.from(JSON.stringify({ sub: 'fixture-user' })).toString('base64url') + '.unsigned';
   writeFileSync(join(personal, 'auth.json'), JSON.stringify({ tokens: { account_id: 'fixture-workspace', id_token: token } }));
   function call(args, ok = true) {
-    const r = spawnSync(process.execPath, [helper, ...args, ...(!isCodex ? ['--account', 'personal'] : [])], { cwd: root, encoding: 'utf8', env: { ...process.env, REVIEW_LOOP_CODEX_BIN: fake, REVIEW_LOOP_ACCOUNTS_DIR: accounts } });
+    const r = spawnSync(process.execPath, [helper, ...args, ...(!isCodex ? ['--account', 'personal'] : [])], { cwd: root, encoding: 'utf8', env: { ...env, REVIEW_LOOP_CODEX_BIN: fake, REVIEW_LOOP_ACCOUNTS_DIR: accounts } });
     if (!ok) { assert.notEqual(r.status, 0, r.stdout); return r; }
     assert.equal(r.status, 0, r.stderr);
     const line = r.stdout.split('\n').findLast(l => /^REVIEW_LOOP_(STATE|RESULT) /.test(l));
@@ -465,6 +471,17 @@ test('Claude records supplied-feedback identity only after its fresh Codex pass'
   const bytes = Buffer.from('[P1] caller-only supplied finding\n');
   writeFileSync(feedback, bytes);
 
+  if (isolationSkip) {
+    const marker = join(h.root, 'reviewer-started');
+    writeFileSync(h.fake, `#!/usr/bin/env node\nrequire('node:fs').writeFileSync(${JSON.stringify(marker)}, 'started');\n`);
+    const refusal = h.call(['--feedback-file', feedback], false);
+    assert.equal(refusal.status, 6);
+    assert.match(refusal.stderr, /requires macOS sandbox-exec/);
+    assert.equal(existsSync(marker), false);
+    assert.equal(existsSync(join(h.loop, 'pass-01-codex.md')), false);
+    assert.equal(existsSync(join(h.loop, 'state.json')), false);
+    return;
+  }
   const result = h.call(['--feedback-file', feedback]);
   assert.equal(result.status, 'review_ready');
   assert.equal(result.supplied_feedback.phase, 'bound_after_independent_review');
@@ -474,7 +491,7 @@ test('Claude records supplied-feedback identity only after its fresh Codex pass'
   assert.doesNotMatch(state, /caller-only supplied finding/);
 });
 
-test('supplied feedback stays bound and isolated through a confirmation pass', { skip: isCodex || process.platform !== 'darwin' }, t => {
+test('supplied feedback stays bound and isolated through a confirmation pass', { skip: isCodex || isolationSkip }, t => {
   const h = fixture(t);
   const feedbackDir = mkdtempSync(join(canonicalTmpdir, 'review-loop-feedback-'));
   t.after(() => rmSync(feedbackDir, { recursive: true, force: true }));
@@ -520,7 +537,7 @@ test('Claude rejects supplied feedback inside the reviewer repository', { skip: 
   assert.match(failed.stderr, /outside the repository/i);
 });
 
-test('Claude requires unchanged supplied feedback before reusing or assessing its pass', { skip: isCodex }, t => {
+test('Claude requires unchanged supplied feedback before reusing or assessing its pass', { skip: isCodex || isolationSkip }, t => {
   const h = fixture(t);
   const feedbackDir = mkdtempSync(join(canonicalTmpdir, 'review-loop-feedback-'));
   t.after(() => rmSync(feedbackDir, { recursive: true, force: true }));
@@ -532,7 +549,7 @@ test('Claude requires unchanged supplied feedback before reusing or assessing it
   assert.match(h.call(['--feedback-file', feedback], false).stderr, /sealed identity changed/i);
 });
 
-test('Claude feedback-mode reviewer is sandbox-denied from the external feedback directory', { skip: isCodex || process.platform !== 'darwin' }, t => {
+test('Claude feedback-mode reviewer is sandbox-denied from the external feedback directory', { skip: isCodex || isolationSkip }, t => {
   const h = fixture(t);
   const feedbackDir = mkdtempSync(join(canonicalTmpdir, 'review-loop-feedback-'));
   t.after(() => rmSync(feedbackDir, { recursive: true, force: true }));
