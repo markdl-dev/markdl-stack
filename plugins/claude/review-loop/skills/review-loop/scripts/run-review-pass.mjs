@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { linuxReview } from "./linux-review.mjs";
 import { assess, assessmentResult, finish, resume, stopResult } from "./convergence.mjs";
 import { validateAccount, resolveDefaultAccount, accountHome, accountIdentity, accountEnvironment, requireAccountLogin, accountConfigArgs, validateModel, validateReasoning, resolveReviewerSettings, modelConfigArgs, observedReviewerSettings, providerFailure, SOURCES } from "./review-accounts.mjs";
 import { createHash } from "node:crypto";
@@ -510,8 +511,9 @@ function requireSameSuppliedFeedback(saved, path, action) {
 }
 
 function reviewerSandboxProfile(path) {
+  if (process.platform === "linux" && process.env.REVIEW_LOOP_LINUX === "podman-text-snapshot" && existsSync("/usr/bin/podman")) return "podman";
   if (process.platform !== "darwin" || !existsSync("/usr/bin/sandbox-exec")) {
-    fail("Supplied feedback requires macOS sandbox-exec reviewer isolation; it is unavailable.", 6);
+    fail("Supplied feedback requires macOS sandbox-exec or explicit Ubuntu Podman snapshot opt-in.", 6);
   }
   const feedbackParent = dirname(realpathSync(resolve(repoRoot, path)));
   const quoted = value => JSON.stringify(value);
@@ -1496,32 +1498,47 @@ function finishAttempt(status, extra = {}) {
 
 const outputChunks = [];
 const errorChunks = [];
-const child = spawn(
-  reviewerSandbox ? "/usr/bin/sandbox-exec" : codexBin,
-  reviewerSandbox ? ["-p", reviewerSandbox, codexBin, ...codexArgs] : codexArgs,
-  {
-    cwd: repoRoot,
-    env: accountEnvironment(reviewerAccount),
-    stdio: ["ignore", "pipe", "pipe"],
-  },
-);
+let exitCode;
+if (reviewerSandbox === "podman") {
+  try {
+    const from = reviewScope === "uncommitted" ? head : reviewScope === "since-last" ? baselineCheckpoint.head : mergeBase;
+    const result = linuxReview({ pass, repo: repoRoot, feedback: feedbackFile, binary: codexBin, home: reviewerHome, from, args: codexArgs });
+    outputChunks.push(Buffer.from(result.stdout || ""));
+    errorChunks.push(Buffer.from(result.stderr || ""));
+    exitCode = result.status ?? 127;
+  } catch (err) {
+    finishAttempt("failed");
+    fail("Cannot isolate reviewer: " + err.message, 6);
+  }
+} else {
+  const child = spawn(
+    reviewerSandbox ? "/usr/bin/sandbox-exec" : codexBin,
+    reviewerSandbox ? ["-p", reviewerSandbox, codexBin, ...codexArgs] : codexArgs,
+    {
+      cwd: repoRoot,
+      env: accountEnvironment(reviewerAccount),
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
 
-child.stdout.on("data", (chunk) => {
-  outputChunks.push(chunk);
-  process.stdout.write(chunk);
-});
-child.stderr.on("data", (chunk) => {
-  errorChunks.push(chunk);
-  process.stderr.write(chunk);
-});
-
-const exitCode = await new Promise((resolveExit) => {
-  child.on("error", (error) => {
-    errorChunks.push(Buffer.from(error.message));
-    resolveExit(127);
+  child.stdout.on("data", (chunk) => {
+    outputChunks.push(chunk);
+    process.stdout.write(chunk);
   });
-  child.on("close", (code) => resolveExit(code ?? 1));
-});
+  child.stderr.on("data", (chunk) => {
+    errorChunks.push(chunk);
+    process.stderr.write(chunk);
+  });
+
+  exitCode = await new Promise((resolveExit) => {
+    child.on("error", (error) => {
+      errorChunks.push(Buffer.from(error.message));
+      resolveExit(127);
+    });
+    child.on("close", (code) => resolveExit(code ?? 1));
+  });
+
+}
 
 const reviewText = Buffer.concat(outputChunks).toString("utf8").trim();
 const errorText = Buffer.concat(errorChunks).toString("utf8").trim();

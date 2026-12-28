@@ -8,7 +8,7 @@
     {
       "name": "review-loop",
       "description": "Independent Codex reviews for Claude Code with verified progress, stable finding identities, and cycle stops for a user decision.",
-      "version": "2.7.1",
+      "version": "2.8.0",
       "author": {
         "name": "Mark DL"
       },

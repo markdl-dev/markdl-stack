@@ -9,8 +9,14 @@ This is the convergence-aware Review Loop, promoted from v2. Keep artifacts and
 checkpoints under `.review-loop-v2/` so existing cycles remain readable. Legacy
 v1 state under `.review-loop/` stays separate.
 
-**Supplied feedback requires macOS with `/usr/bin/sandbox-exec`.** The runner fails closed
-when that OS-enforced reviewer isolation is unavailable; normal no-feedback review is unchanged.
+On macOS, supplied feedback requires `/usr/bin/sandbox-exec`. On Ubuntu 24.04,
+use rootless Podman and a trusted native Codex CLI with file login. Set
+`REVIEW_LOOP_LINUX=podman-text-snapshot` for the runner only. It stops first.
+Explain that Codex receives all tracked text (even unchanged files), nonignored
+untracked text, names and the patch including deletions. Explain that the container can run shell tools, access the network and read auth.json. Check for secrets.
+Ask the user for separate, explicit consent for this pass. Only then retry
+the same command with the printed `REVIEW_LOOP_SEND_FULL_TEXT=<digest>`.
+Never automate approval, persist it, or drop feedback on failure.
 
 Keep Claude as the stateful implementer and fixer. Start a fresh, read-only Codex reviewer for every pass. Persist handoffs under `.review-loop-v2/`; never copy review text between terminals.
 

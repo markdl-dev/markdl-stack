@@ -84,7 +84,16 @@ For a plugin installation, use
 `/review-loop:review-loop --file ../review-notes/report.md --final`.
 Pasted feedback must be placed by the caller in such a file first.
 
-This mode requires macOS with `/usr/bin/sandbox-exec`. Use a dedicated
+On macOS, supplied feedback requires `/usr/bin/sandbox-exec`. On Ubuntu 24.04,
+use rootless Podman and a trusted native Codex CLI with file login. Set
+`REVIEW_LOOP_LINUX=podman-text-snapshot` for the runner only. It stops first.
+Explain that Codex receives all tracked text (even unchanged files), nonignored
+untracked text, names and the patch including deletions. Explain that the container can run shell tools, access the network and read auth.json. Check for secrets.
+Ask the user for separate, explicit consent for this pass. Only then retry
+the same command with the printed `REVIEW_LOOP_SEND_FULL_TEXT=<digest>`.
+Never automate approval, persist it, or drop feedback on failure.
+
+Use a dedicated
 feedback directory that does not contain the repository. The runner checks
 content and path hashes, size, device, and inode instead of copying the report.
 Keep the same file in place and provide it on every pass.
