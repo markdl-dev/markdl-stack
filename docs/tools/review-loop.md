@@ -9,6 +9,40 @@ policy. Pick the one for the session where you do the implementation work.
 | Claude Code, plugin | [Plugin setup](../../plugins/claude/review-loop/README.md#plugin-install) | `/review-loop:review-loop` | A fresh Codex CLI process |
 | Codex | [Codex skill](../../skills/codex/review-loop/SKILL.md) | `$review-loop` | A fresh, read-only Codex subagent |
 
+## Ubuntu 24.04
+
+The offline tests exercise ordinary review and resume with fixture reports.
+They do not authenticate a live reviewer. Ordinary review does not require
+macOS. For supplied feedback (`--file`), follow these rules on every pass:
+
+On macOS, supplied feedback requires `/usr/bin/sandbox-exec`. On Ubuntu 24.04,
+use rootless Podman and a trusted native Codex CLI with file login. Set
+`REVIEW_LOOP_LINUX=podman-text-snapshot` for the runner only. It stops first.
+Explain that Codex receives all tracked text (even unchanged files), nonignored
+untracked text, names and the patch including deletions. Explain that the container can run shell tools, access the network and read auth.json. Check for secrets.
+Ask the user for separate, explicit consent for this pass. Only then retry
+the same command with the printed `REVIEW_LOOP_SEND_FULL_TEXT=<digest>`.
+Never automate approval, persist it, or drop feedback on failure.
+
+Tested with Podman 4.9.3 at `/usr/bin/podman`, slirp4netns and Codex 0.172.0
+on Ubuntu arm64. Set `REVIEW_LOOP_CODEX_BIN` to the native executable, not
+a launcher. The container uses network access and read-only mounts for
+system tools, the CLI and its auth.json, not your checkout or Codex settings.
+Use a dedicated file login outside the repository without Codex config.toml or API overrides.
+The model reviews JSON on stdin, not Git history.
+The prompt, patch and snapshot together must fit 96,000 UTF-8 bytes.
+Use macOS for larger projects, binary files, links, submodules, or when
+you cannot share the entire snapshot. Exit 6 means dispatch was refused.
+
+To exercise isolation with synthetic files, run
+`REVIEW_LOOP_LINUX=podman-text-snapshot node --test scripts/review-loop.test.mjs`
+from each installed review-loop skill directory. The fixture uses a fake login
+and reviewer. Check that the Podman test passes rather than skips.
+
+If many tests fail together, check the first failing command. A failure at
+`git init` happens before any reviewer starts. The tests now isolate their
+temporary repositories from your Git configuration.
+
 ## Get started
 
 Follow the [Claude installation](../../plugins/claude/review-loop/README.md#get-started)
@@ -31,7 +65,7 @@ See the [signal thresholds and examples](../../skills/codex/review-loop/referenc
 
 ## Start from supplied feedback
 
-This mode requires macOS with `/usr/bin/sandbox-exec` and the Codex CLI.
+Use the Codex CLI with macOS `/usr/bin/sandbox-exec` or [Ubuntu opt-in](#ubuntu-2404).
 Save feedback in a dedicated directory outside the repository, for example
 `../review-notes/report.md`. Save pasted text there first. Use `--file` with
 that path. Keep the original file in place until the cycle finishes. Symlinks,

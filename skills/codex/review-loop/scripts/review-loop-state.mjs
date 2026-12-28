@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { linuxReview } from "./linux-review.mjs";
 import { assess, assessmentResult, finish, resume, stopResult } from "./convergence.mjs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -426,8 +427,9 @@ function requireSameSuppliedFeedback(saved, path, action) {
 }
 
 function reviewerSandboxProfile(path) {
+  if (process.platform === "linux" && process.env.REVIEW_LOOP_LINUX === "podman-text-snapshot" && existsSync("/usr/bin/podman")) return "podman";
   if (process.platform !== "darwin" || !existsSync("/usr/bin/sandbox-exec")) {
-    fail("Supplied feedback requires macOS sandbox-exec reviewer isolation; it is unavailable.", 6);
+    fail("Supplied feedback requires macOS sandbox-exec or explicit Ubuntu Podman snapshot opt-in.", 6);
   }
   const feedbackParent = dirname(realpathSync(resolve(repoRoot, path)));
   const quote = value => JSON.stringify(value);
@@ -967,15 +969,14 @@ function dispatchReview(args) {
     fail("The review target changed before the independent reviewer was dispatched.", 6);
   }
   const reviewer = process.env.REVIEW_LOOP_CODEX_BIN || "codex";
-  const result = run("/usr/bin/sandbox-exec", [
-    "-p",
-    reviewerSandboxProfile(options["--feedback-file"]),
-    reviewer,
-    "--sandbox", "read-only",
-    "--ask-for-approval", "on-request",
-    "review",
-    state.review_prompt,
-  ], { allowFailure: true });
+  const profile = reviewerSandboxProfile(options["--feedback-file"]);
+  const argv = ["--sandbox", "read-only", "--ask-for-approval", "on-request", "review", state.review_prompt];
+  let result;
+  try {
+    result = profile === "podman"
+      ? linuxReview({ pass, repo: repoRoot, feedback: options["--feedback-file"], binary: reviewer, from: state.reviewed_from, args: argv })
+      : run("/usr/bin/sandbox-exec", ["-p", profile, reviewer, ...argv], { allowFailure: true });
+  } catch (err) { fail("Cannot isolate reviewer: " + err.message, 6); }
   if (result.status !== 0) {
     fail(`Isolated reviewer dispatch failed:\n${text(result.stderr) || text(result.stdout)}`, 7);
   }

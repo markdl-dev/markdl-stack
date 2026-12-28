@@ -279,11 +279,18 @@ test('same content and unassessed or actionable completion cannot bypass guards'
   assert.equal(assess(initial(), { findings: [], stop_reason: 'Semantic oscillation', stop_evidence: 'Pass 1 and 3 restore the same contract' }, 'A').status, 'convergence_blocked');
 });
 
+const podman = process.platform === 'linux' && process.env.REVIEW_LOOP_LINUX === 'podman-text-snapshot';
+const isolationSkip = process.platform === 'darwin' || podman ? false : 'requires isolated reviewer';
+
 function fixture(t) {
+  // Never inherit a caller's Git worktree, index, config overrides or hooks.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+  env.GIT_CONFIG_GLOBAL = '/dev/null';
+  env.GIT_CONFIG_NOSYSTEM = '1';
   const root = mkdtempSync(join(canonicalTmpdir, 'review-loop-v2-test-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const exec = (cmd, args) => {
-    const r = spawnSync(cmd, args, { cwd: root, encoding: 'utf8' });
+    const r = spawnSync(cmd, args, { cwd: root, env, encoding: 'utf8' });
     assert.equal(r.status, 0, `${cmd} ${args.join(' ')}: ${r.stderr}`);
     return r.stdout;
   };
@@ -302,9 +309,24 @@ function fixture(t) {
   const fakeDir = mkdtempSync(join(canonicalTmpdir, 'review-loop-v2-codex-'));
   t.after(() => rmSync(fakeDir, { recursive: true, force: true }));
   const fake = join(fakeDir, 'codex');
+  env.CODEX_HOME = fakeDir;
+  writeFileSync(join(fakeDir, 'auth.json'), '{}');
   writeFileSync(fake, '#!/usr/bin/env node\nif (process.argv.includes("--sandbox") && process.argv.slice(2, 7).join(" ") !== "--sandbox read-only --ask-for-approval on-request review") throw Error("bad global review flags");\nconsole.log("[P2] Fixture finding at app.txt:1");\n', { mode: 0o755 });
   function call(args, ok = true) {
-    const r = spawnSync(process.execPath, [helper, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, REVIEW_LOOP_CODEX_BIN: fake } });
+    const invoke = approval => spawnSync(process.execPath, [helper, ...args], { cwd: root, encoding: 'utf8', env: { ...env, REVIEW_LOOP_SEND_FULL_TEXT: approval, REVIEW_LOOP_CODEX_BIN: fake } });
+    let r = invoke(undefined);
+    // Synthetic fixtures and fake executable only. Never inherit real consent.
+    const approval = r.stderr?.match(/REVIEW_LOOP_SEND_FULL_TEXT=([a-f0-9]{64})/);
+    if (podman && approval && ok) {
+      assert.equal(r.status, 6);
+      const stale = invoke(undefined);
+      assert.equal(stale.status, 6);
+      const replay = invoke(approval[1]);
+      assert.equal(replay.status, 6);
+      const fresh = replay.stderr.match(/REVIEW_LOOP_SEND_FULL_TEXT=([a-f0-9]{64})/);
+      assert.notEqual(fresh[1], approval[1]);
+      r = invoke(fresh[1]);
+    }
     if (!ok) { assert.notEqual(r.status, 0, r.stdout); return r; }
     assert.equal(r.status, 0, r.stderr);
     const line = r.stdout.split('\n').findLast(l => /^REVIEW_LOOP_(STATE|RESULT) /.test(l));
@@ -337,7 +359,7 @@ function fixture(t) {
     writeFileSync(join(root, resolution), `Evidence and verification.\n${status.toUpperCase()}\n`);
     return call(isCodex ? ['resolve', '--pass', String(currentPass), '--status', status, '--resolution', resolution] : ['--resolve', resolution, '--status', status]);
   }
-  return { root, loop, call, review, assessment, resolve, exec };
+  return { root, loop, fake, env, call, review, assessment, resolve, exec };
 }
 
 test('productive work continues past five by default and still requires confirmation', t => {
@@ -473,6 +495,17 @@ test('Codex seals only supplied-feedback identity before the independent pass', 
   assert.doesNotMatch(stateBefore, /caller-only supplied finding/);
 
   writeFileSync(join(h.loop, 'raw.md'), '[P2] independent finding');
+  if (isolationSkip) {
+    const marker = join(h.root, 'reviewer-started');
+    writeFileSync(h.fake, `#!/usr/bin/env node\nrequire('node:fs').writeFileSync(${JSON.stringify(marker)}, 'started');\n`);
+    const refusal = h.call(['dispatch-review', '--pass', '1', '--feedback-file', feedback], false);
+    assert.equal(refusal.status, 6);
+    assert.match(refusal.stderr, /requires macOS sandbox-exec/);
+    assert.equal(existsSync(marker), false);
+    assert.equal(existsSync(join(h.loop, 'pass-01-review.md')), false);
+    assert.equal(readFileSync(join(h.loop, 'state.json'), 'utf8'), stateBefore);
+    return;
+  }
   const reviewed = h.call(['dispatch-review', '--pass', '1', '--feedback-file', feedback]);
   assert.equal(reviewed.supplied_feedback.phase, 'bound_after_independent_review');
   const stateAfter = readFileSync(join(h.loop, 'state.json'), 'utf8');
@@ -480,7 +513,7 @@ test('Codex seals only supplied-feedback identity before the independent pass', 
   assert.doesNotMatch(stateAfter, /caller-only supplied finding/);
 });
 
-test('supplied feedback stays bound and isolated through a confirmation pass', { skip: !isCodex || process.platform !== 'darwin' }, t => {
+test('supplied feedback stays bound and isolated through a confirmation pass', { skip: !isCodex || isolationSkip }, t => {
   const h = fixture(t);
   const feedbackDir = mkdtempSync(join(canonicalTmpdir, 'review-loop-feedback-'));
   t.after(() => rmSync(feedbackDir, { recursive: true, force: true }));
@@ -624,4 +657,50 @@ test('reusing a report can set and clear a limit without spending another pass',
   h.assessment([f('one')]);
   h.resolve('ready_for_rereview', 'B');
   assert.equal(h.review().pass, 2);
+});
+
+test('Podman supplies the patch but no writable source or private history', { skip: !podman }, t => {
+  const h = fixture(t);
+  const notes = mkdtempSync(join(canonicalTmpdir, 'review-notes-'));
+  t.after(() => rmSync(notes, { recursive: true, force: true }));
+  const file = join(notes, 'feedback');
+  writeFileSync(file, 'PRIVATE_SENTINEL');
+  h.env.GIT_CONFIG_GLOBAL = join(notes, 'gitconfig');
+  writeFileSync(h.env.GIT_CONFIG_GLOBAL, '[core]\n excludesFile = "' + join(notes, 'ignore') + '"\n');
+  writeFileSync(join(notes, 'ignore'), '.env-test\n');
+  writeFileSync(join(h.root, '.env-test'), 'PRIVATE_SENTINEL');
+  writeFileSync(join(h.root, 'ordinary.txt'), 'GIT binary patch\n');
+
+  mkdirSync(join(h.root, '.review-loop'));
+  writeFileSync(join(h.root, '.review-loop', 'legacy'), 'PRIVATE_SENTINEL');
+  writeFileSync(join(h.loop, 'previous'), 'PRIVATE_SENTINEL');
+  writeFileSync(join(h.root, 'app.txt'), 'committed-layer');
+  h.exec('git', ['commit', '-am', 'committed']);
+  writeFileSync(join(h.root, 'app.txt'), 'A');
+  h.exec('git', ['add', 'app.txt']);
+  writeFileSync(join(h.root, 'app.txt'), 'unstaged\n');
+  writeFileSync(join(h.root, 'extra.txt'), 'untracked\n');
+  writeFileSync(h.fake, `#!/usr/bin/env node
+if (process.argv.includes('login')) { console.log('Logged in using ChatGPT'); process.exit(0); }
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const input = fs.readFileSync(0, 'utf8');
+for (const line of ['+committed-layer', '-committed-layer', '+A', '+unstaged', '+untracked']) assert(input.includes(line));
+assert(!input.includes('PRIVATE_SENTINEL'));
+assert.equal(fs.readFileSync('app.txt', 'utf8').trim(), 'unstaged');
+for (const p of ['.review-loop', '.review-loop-v2', ${JSON.stringify(file)}, ${JSON.stringify(h.root)}]) assert(!fs.existsSync(p));
+assert.throws(() => fs.writeFileSync('app.txt', 'bad'));
+assert.throws(() => fs.chmodSync('app.txt', 0o777));
+require('node:child_process').execFileSync('/bin/sh', ['-ec', 'test ! -e .review-loop-v2 && test ! -w app.txt']);
+console.log('[P2] Fixture finding at app.txt:1');
+`);
+  const args = ['--feedback-file', file];
+  if (isCodex) h.call(['prepare', ...args]);
+  const dispatch = isCodex ? ['dispatch-review', '--pass', '1', ...args] : args;
+  const blocked = h.call(dispatch, false);
+  assert.equal(blocked.status, 6);
+  assert.match(blocked.stderr, /Approval required: send all tracked text/);
+  const result = h.call(dispatch);
+  assert.equal(result.status, 'review_ready');
+  assert.equal(readFileSync(join(h.root, 'app.txt'), 'utf8'), 'unstaged\n');
 });

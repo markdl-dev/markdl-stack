@@ -5,6 +5,22 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.8.0 - 2026-12-28
+
+### Fixed
+
+- Review Loop self-tests for Claude Code and Codex now create temporary
+  repositories without relying on your personal Git configuration.
+
+### Added
+
+- Review Loop for Codex and Claude Code (plugin 2.8.0) can review small
+  text projects with supplied feedback on Ubuntu 24.04. Rootless Podman
+  isolates the reviewer. Each pass requires approval to send the full text.
+- CI runs both offline suites on Ubuntu 24.04 and macOS. The
+  [Ubuntu guide](docs/tools/review-loop.md#ubuntu-2404) explains how to
+  diagnose setup failures and when to use macOS instead.
+
 ## 0.7.0 - 2026-12-21
 
 ### Added

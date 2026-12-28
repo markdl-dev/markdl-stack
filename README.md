@@ -6,7 +6,7 @@ I'm Mark DL. This is my working spellbook: skills I use in projects and a few
 I'm still trying. Install shared skills directly in compatible agents;
 harness-specific tools have separate packages.
 
-Collection version: [0.7.0](VERSION) · [Changelog](CHANGELOG.md).
+Collection version: [0.8.0](VERSION) · [Changelog](CHANGELOG.md).
 Plugins keep their own manifest versions.
 
 <img src="assets/catalog.svg" alt="Mark's mage beside five catalog groups: working on a feature, review and verification, fixing a bug, use as needed, and trying out." width="960" />
@@ -59,8 +59,8 @@ I use these to review changes, clean up code, and check the app's behavior.
 | --- | --- | --- | --- | --- |
 | [Create Verification Skill](skills/create-verification-skill/SKILL.md) | `/create-verification-skill` | For a runnable app, create and prove a project-local skill that drives user paths and captures evidence. [Walkthrough](docs/tools/verification-skills.md). | Adapted skill | [Lauren Tan (poteto), pstack](https://github.com/cursor/plugins/tree/main/pstack); adapted by Mark DL |
 | [Maintain Verification Skill](skills/maintain-verification-skill/SKILL.md) | `/maintain-verification-skill` | As the app changes, check an existing verification skill against source and live behavior. Repair map or harness drift and report product regressions. | Adapted skill | [Lauren Tan (poteto), pstack](https://github.com/cursor/plugins/tree/main/pstack); adapted by Mark DL |
-| [Review Loop for Claude](plugins/claude/review-loop/README.md) | `/review-loop` (personal install); `/review-loop:review-loop` (plugin) | Review and fix a change in Claude using fresh Codex CLI reviewers. Track progress and stop for circular fixes. [Setup and requirements](docs/tools/review-loop.md). | Claude plugin / personal skills | Mark DL |
-| [Review Loop for Codex](skills/codex/review-loop/SKILL.md) | `$review-loop` | Review and fix a change in Codex using fresh, read-only subagents. Track progress and stop for circular fixes. [Setup and requirements](docs/tools/review-loop.md). | Codex skill | Mark DL |
+| [Review Loop for Claude](plugins/claude/review-loop/README.md) | `/review-loop` (personal install); `/review-loop:review-loop` (plugin) | Review and fix a change in Claude using fresh Codex CLI reviewers. Track progress and stop for circular fixes. Supplied feedback supports macOS or opt-in Ubuntu text snapshots. [Setup and requirements](docs/tools/review-loop.md). | Claude plugin / personal skills | Mark DL |
+| [Review Loop for Codex](skills/codex/review-loop/SKILL.md) | `$review-loop` | Review and fix a change in Codex using fresh, read-only subagents. Track progress and stop for circular fixes. Supplied feedback supports macOS or opt-in Ubuntu text snapshots. [Setup and requirements](docs/tools/review-loop.md). | Codex skill | Mark DL |
 | [Simplify](https://code.claude.com/docs/en/commands) | `/simplify` | For code cleanup, review reuse, simplicity, efficiency, and abstractions. Use a separate correctness review. | Built-in skill | Anthropic |
 | [Verify Improve Prompt](.agents/skills/verify-improve-prompt/SKILL.md) | `$verify-improve-prompt` (Codex); `/verify-improve-prompt` (Claude operator) | In this repository, verify Improve Prompt with isolated Codex conversations, retained responses and traces, and required semantic review. Scoped; it does not verify native Claude or the whole stack. [Requirements and scope](docs/tools/verification-skills.md#this-repository-improve-prompt-verification). | Project-local skill | Mark DL |
 

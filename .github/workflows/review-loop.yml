@@ -1,0 +1,29 @@
+name: Review Loop
+on:
+  pull_request:
+    paths:
+      - 'skills/codex/review-loop/**'
+      - 'plugins/claude/review-loop/**'
+      - '.github/workflows/review-loop.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run both packages with an unrelated Git config
+        run: |
+          export GIT_CONFIG_GLOBAL="$RUNNER_TEMP/fixture.gitconfig"
+          printf '[branch]\n  autoSetupRebase = invalid\n' > "$GIT_CONFIG_GLOBAL"
+          node --test skills/codex/review-loop/scripts/review-loop.test.mjs plugins/claude/review-loop/skills/review-loop/scripts/review-loop.test.mjs
