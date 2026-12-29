@@ -6,7 +6,7 @@ I'm Mark DL. This is my working spellbook: skills I use in projects and a few
 I'm still trying. Install shared skills directly in compatible agents;
 harness-specific tools have separate packages.
 
-Collection version: [0.8.0](VERSION) · [Changelog](CHANGELOG.md).
+Collection version: [0.9.0](VERSION) · [Changelog](CHANGELOG.md).
 Plugins keep their own manifest versions.
 
 <img src="assets/catalog.svg" alt="Mark's mage beside five catalog groups: working on a feature, review and verification, fixing a bug, use as needed, and trying out." width="960" />
@@ -94,10 +94,11 @@ For help choosing a standards skill, see [Engineering standards](#engineering-st
 
 ### Trying out
 
-I'm still evaluating UI in my projects. Check its provenance for changes and limits.
+I'm still evaluating these tools in my projects.
 
 | Name | Trigger / usage | Description | Type | Author / source |
 | --- | --- | --- | --- | --- |
+| [Setup Bug Duty](skills/setup-bug-duty/SKILL.md) | `/setup-bug-duty` | Set up user journeys after merges or releases and route confirmed bugs to an authorized agent for draft fixes. Choose separate exploration, repair and review models. Use `preview` to plan. | Skill | Mark DL |
 | [UI](skills/ui/SKILL.md) | `/ui` | When building or refining UI, follow existing product styles and constraints, then inspect the rendered layout and interaction states. | Adapted skill | [tw93, Waza](https://github.com/tw93/Waza); adapted by Mark DL |
 
 ## Install what you need

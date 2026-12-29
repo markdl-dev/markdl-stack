@@ -5,6 +5,12 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.9.0 - 2026-12-30
+
+### Added
+
+- Setup Bug Duty, an on-demand skill for configuring post-merge or post-release user journeys and draft fix PRs with separate model choices for exploration, repair and review.
+
 ## 0.8.0 - 2026-12-28
 
 ### Fixed
