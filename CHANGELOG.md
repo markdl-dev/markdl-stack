@@ -5,6 +5,12 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.10.0 - 2026-12-30
+
+### Added
+
+- Setup Bug Duty supports issues only, draft fixes only, or both with duplicate checks and linked fixes.
+
 ## 0.9.0 - 2026-12-30
 
 ### Added

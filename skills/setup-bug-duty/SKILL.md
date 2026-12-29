@@ -11,7 +11,7 @@ Install the checks in the project. The setup skill does not run on every event.
 ## 1. Choose the event and the user outcome
 
 For preview, inspect only. Return the proposed event, target, journey,
-permissions, stage models, idle cost and tests without running the app, writing files or changing jobs.
+publication mode, permissions, stage models, idle cost and tests without running the app, writing files or changing jobs.
 
 Read project instructions, CI, deployment records, existing jobs and verification
 tools. Identify the default branch and the owner of any existing automation.
@@ -64,6 +64,18 @@ owner-approved settings revision. Document how to edit and repin it.
 Verify actual worker settings against the request. Block unsupported stages
 without silently substituting models or granting additional permissions.
 
+Choose a publication mode, for example `/setup-bug-duty preview mode=both`.
+Recommend both for new projects. Preserve existing modes on upgrades (legacy
+draft-only jobs use prs-only). Reject unknown modes. Verify issue and PR
+permissions separately. Save the approved mode with the pinned settings.
+
+- `issues-only`: file or reuse an issue, record its URL and stop before repair.
+- `prs-only`: draft fixes only. Never write issues or add closing keywords.
+- `both`: require a verified open issue before repair. Link the reviewed
+  draft to that exact issue using the host's closing syntax (on GitHub,
+  `Closes #123` in a PR targeting the default branch). Never close manually.
+  If repair fails, keep the issue open and report the blocker.
+
 Give the controller this procedure:
 
 1. Claim the repository, event ID and revision atomically in durable job
@@ -74,16 +86,20 @@ Give the controller this procedure:
    Exercise the changed feature and one related path suggested by the diff. Replay failures in isolation. Compare the previous build and current
    default branch. Distinguish product bugs from flaky checks, missing services
    and stale fixtures. Bound retries and report unresolved cases to the owner.
-3. Search by symptom across open and closed fixes. For a confirmed, still
-   present defect, send sanitized reproduction evidence to the repair worker.
-   Have it add a failing regression test on a fresh branch, fix the
-   cause, rerun the journey and project checks, and obtain independent read-only review.
-4. Claim the defect across revisions and recheck for existing PRs under the
-   lock. If authorized, open one draft PR with sanitized steps, expected
-   and observed results, affected build, regression proof and coverage limits.
-   Otherwise return the patch for review. Never merge or deploy. Escalate a
-   recurring failed repair instead of creating another automatic PR.
-5. Save the outcome, evidence pointer and PR link before acknowledging the
+3. For confirmed current bugs, claim the symptom across revisions before
+   any write. Reconcile receipts, branches and paginated open and closed
+   issues and PRs. Reuse exact open reports and skip existing fixes. Hold
+   ambiguous or closed matches, failed searches and uncertain writes for
+   reconciliation. Keep sensitive and security findings private.
+4. Apply the chosen mode. For new issues include impact, reproduction,
+   expected vs actual, originating PR and revision, a safe screenshot when
+   possible and project labels (e.g. bug, bug-duty and one of P0–P3).
+   Verify and save the URL immediately. If repair is allowed, reproduce with
+   a failing test, fix on a fresh branch, rerun the journey and checks and
+   obtain independent review. Recheck matches and issue state under lock
+   before publishing one authorized draft with evidence and coverage gaps.
+   Never merge or deploy. Escalate failed recurring repairs.
+5. Save the outcome, evidence pointer and applicable links before acknowledging the
    event. Keep blocked work visible without starving later events.
 
 ## 4. Verify activation separately
@@ -93,7 +109,9 @@ investigation and no duplicate. Test two rapid events, worker interruption,
 missing credentials and a known duplicate. Use a dry-run publisher for these
 checks. Verify that no clean run creates a PR and no blocked run reports clean.
 
-Verify worker receipts: no repair on green without a confirmed defect, no
+Simulate all modes, including an interrupted write and failed repair. Check
+that issue-only launches no fixer, PR-only writes no issue, and both reuses
+one open issue with the right closing reference. Verify worker receipts: no repair on green without a confirmed defect, no
 review before a patch, and no worker on idle. Test an unavailable model.
 
 Report the command, checks run, job location, worker access, first real event
