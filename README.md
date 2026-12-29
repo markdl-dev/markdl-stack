@@ -6,7 +6,7 @@ I'm Mark DL. This is my working spellbook: skills I use in projects and a few
 I'm still trying. Install shared skills directly in compatible agents;
 harness-specific tools have separate packages.
 
-Collection version: [0.8.0](VERSION) · [Changelog](CHANGELOG.md).
+Collection version: [0.9.0](VERSION) · [Changelog](CHANGELOG.md).
 Plugins keep their own manifest versions.
 
 <img src="assets/catalog.svg" alt="Mark's mage beside five catalog groups: working on a feature, review and verification, fixing a bug, use as needed, and trying out." width="960" />
@@ -82,6 +82,7 @@ For help choosing a standards skill, see [Engineering standards](#engineering-st
 
 | Name | Trigger / usage | Description | Type | Author / source |
 | --- | --- | --- | --- | --- |
+| [Discover Project Workflow](skills/discover-project-workflow/SKILL.md) | `$discover-project-workflow` or `/discover-project-workflow` | Map project gates, spot drift and find skills for unmet needs. Read-only unless asked to write a local workflow skill. [Examples and checks](skills/discover-project-workflow/README.md). | Skill | Mark DL |
 | [Go Backend Standards](skills/go-backend-standards/SKILL.md) | `/go-backend-standards` | Review Go HTTP services and JSON APIs offline using Mark DL's defaults. Keep your project's conventions when you apply the standards. Spec Kit is optional. | Skill | Mark DL |
 | [Improve Prompt](skills/improve-prompt/SKILL.md) | `/improve-prompt` | Turn a rough idea or draft into a clear prompt, then review it before use. Works for everyday tasks and Spec Kit. | Skill | Mark DL; [guidance credits](skills/improve-prompt/PROVENANCE.md) |
 | [Prototype](https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md) | `/prototype` | Explore a design question with a throwaway prototype. | Skill | [Matt Pocock](https://github.com/mattpocock/skills) |
