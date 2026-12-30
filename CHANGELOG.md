@@ -5,6 +5,27 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.12.0 - 2026-12-31
+
+### Added
+
+- Generate README tables, spell combinations and a JSON feed from the YAML
+  catalog. CI checks for stale outputs and unknown skill references.
+- Record evaluation status and retired commands for the website.
+
+### Changed
+
+- Plan a feature separates starting questions and optional experiments from
+  the Spec Kit workflow.
+- List Think and Figure It Out under Fast prototypes and POCs and link to
+  them from the feature workflow. Move UI to Use as needed. Craft Anything,
+  REA and Setup Bug Duty remain under evaluation.
+- Keep Verify Improve Prompt in the maintainer documentation and clarify
+  which tools come from external authors and Spec Kit.
+- Update the keyboard illustration and five category portraits.
+- Check that shorter UI copy preserves important limits and that progress
+  stays visible with reduced motion enabled.
+
 ## 0.11.1 - 2026-12-30
 
 ### Changed

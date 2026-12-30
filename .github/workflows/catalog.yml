@@ -1,0 +1,13 @@
+name: Spellbook catalog
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: ruby catalog/build.rb --check
+      - run: node --test tests/release-metadata/check-release-metadata.test.mjs

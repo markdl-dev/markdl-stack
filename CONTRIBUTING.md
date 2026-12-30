@@ -129,3 +129,8 @@ and its provenance first. If the user has not chosen a version, explain what
 differs and ask whether to use ours or adapt the actual upstream source for
 their setup. Preserve an explicit choice and existing installations. The
 [adoption guide](docs/adopting-skills.md) supplies setup and smoke-check examples.
+
+## Catalog updates
+
+Follow the [catalog guide](catalog/README.md) to edit skill listings and spell
+combinations. Regenerate the README and JSON after changing the collection version.

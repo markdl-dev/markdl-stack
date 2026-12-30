@@ -43,8 +43,17 @@ license retention, source comparisons, private strings, and the Figure It Out
 logging helper. Reproduce the behavioral checks using each skill's documented
 proof and the examples in [Adopt a skill](adopting-skills.md).
 
-The user's local verification workflow has already been used. This promotion
-does not rerun a live application or certify every harness, renderer, optional
-standards package, or Spec Kit handoff. Figure It Out and UI retain their
-evaluation status. Global installed skills and personal configuration are not
-changed by this import.
+Figure It Out and UI were under evaluation at import. The import left global
+installations and personal configuration unchanged.
+
+## Adoption checks for 0.12.0
+
+In disposable fixtures, Claude Code and Codex each used Figure It Out to plan
+without writing, make a bounded edit, and correct a failed check. Both identified
+the appropriate reviewer and explained how to handle an unavailable review
+gate. These were routing checks only. No independent review cycle ran.
+
+Both hosts used Think to compare an existing CI check with a separate service.
+Both used UI to inspect 320px and 768px screenshots, identify clipped text,
+and preserve scope and progress feedback. Screenshots alone cannot verify
+motion. See each adaptation's provenance for the remaining validation limits.

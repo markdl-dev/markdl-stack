@@ -39,18 +39,19 @@ prompt and existing version choices. Put repository layout, packaging, promotion
 and publishing details in CONTRIBUTING.md or this file; link them from the
 README footer alongside guides, attribution, changelog, and license status.
 
-Update the README catalog when adding a tool. Do not add a Harness column.
+Edit catalog/skills.yaml and catalog/combos.yaml for public listings.
+Run ruby catalog/build.rb and include README.md and catalog/catalog.json.
+Run ruby catalog/build.rb --check before handoff. See catalog/README.md. Do not add a Harness column.
 Explain bundled versus external tools in
 the surrounding text; do not add an Availability column.
 Link included skills directly to SKILL.md, plugins to their README, and external
 tools to upstream instructions or a guide under docs/tools/. Record external
 references in THIRD_PARTY.md without implying their source is bundled.
-Keep the README's Working on a feature table in usage order: Grill Me, Chunk
-Plan for Spec Kit, Start Spec Feature, Continue Spec Development.
-Keep the Fast prototypes and POCs highlight table before that feature workflow,
-with Craft Anything, Figure It Out, REA, and Think marked as still evaluating. List
-each tool once in the catalog; evaluation status can appear in the highlight
-without duplicating its row under Trying out. Craft Anything links upstream and
+List Think, Figure It Out, Grill Me, Chunk Plan for Spec Kit, Start Spec
+Feature, and Continue Spec Development in the feature workflow. Keep UI in
+Use as needed. Show Craft Anything and REA as still evaluating in Fast
+prototypes and POCs above the workflow. Link to that table from Trying out
+without duplicating rows. Craft Anything links upstream and
 requires its CLI/MCP setup.
 REA also links upstream; document its CLI/MCP setup and Ghidra or another native
 engine for binary decompilation. Static JavaScript analysis needs no native engine.

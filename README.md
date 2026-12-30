@@ -6,20 +6,20 @@ I'm Mark DL. This is my working spellbook: skills I use in projects and a few
 I'm still trying. Install shared skills directly in compatible agents;
 harness-specific tools have separate packages.
 
-Collection version: [0.11.1](VERSION) · [Changelog](CHANGELOG.md).
+Collection version: [0.12.0](VERSION) · [Changelog](CHANGELOG.md).
 Plugins keep their own manifest versions.
 
-<img src="assets/catalog.svg" alt="Mark's mage beside five catalog groups: working on a feature, review and verification, fixing a bug, use as needed, and trying out." width="960" />
+<img src="assets/catalog.svg" alt="Mark DL casting with a keyboard beside five catalog groups: working on a feature, review and verification, fixing a bug, use as needed, and trying out." width="960" />
 
 [Working on a feature](#working-on-a-feature) · [Review and verification](#review-and-verification) ·
 [Fixing a bug](#fixing-a-bug) · [Use as needed](#use-as-needed) · [Trying out](#trying-out) ·
-[Engineering standards](#engineering-standards) · [Install](#install-what-you-need) · [Documentation and attribution](#documentation-and-attribution)
+[Spell combinations](#spell-combinations) · [Engineering standards](#engineering-standards) · [Install](#install-what-you-need) · [Documentation and attribution](#documentation-and-attribution)
 
 <a id="catalog"></a>
 
 ## The spellbook
 
-Names link to skill instructions, plugin documentation, or tool guides.
+The Type column identifies skills, plugins and external commands. Review Loop has separate Codex and Claude packages. Spec Kit commands require a configured project.
 Included adaptations credit the original author and record changes in
 PROVENANCE.md. External entries link to their authors' distributions; built-in
 skills come with their harness.
@@ -31,22 +31,23 @@ for standalone skills. Plugin and external commands follow their own guides.
 
 #### Fast prototypes and POCs
 
-I'm trying these for faster prototypes and proofs of concept.
+I use Think to choose an approach and Figure It Out to test the riskiest assumptions. I'm still evaluating Craft Anything and REA.
 
 | Name | Trigger / usage | Description | Type | Author / source |
 | --- | --- | --- | --- | --- |
+| [Think](https://github.com/tw93/Waza/blob/main/skills/think/SKILL.md) | `/think` | Compare approaches and choose one before you start building. | External skill | [tw93, Waza](https://github.com/tw93/Waza) |
+| [Figure It Out](skills/figure-it-out/SKILL.md) | `/figure-it-out` | Test risky assumptions early, then build and verify a complex change in small steps. | Adapted skill | [Lauren Tan (poteto), pstack](https://github.com/cursor/plugins/tree/main/pstack); adapted by Mark DL |
 | [Craft Anything](https://github.com/storytold/craft-anything/blob/main/crates/setup/src/skill.md) | `/craft-anything` | *Still evaluating.* Inspect a reference app or website before building a proof of concept. Requires Craft Anything's [CLI/MCP setup](docs/tools/craft-anything.md). | External skill / tool | [storytold](https://github.com/storytold/craft-anything) |
-| [Figure It Out](skills/figure-it-out/SKILL.md) | `/figure-it-out` | *Still evaluating.* Plan, build, and check a small experiment. | Adapted skill | [Lauren Tan (poteto), pstack](https://github.com/cursor/plugins/tree/main/pstack); adapted by Mark DL |
 | [REA: Reverse Engineer Anything](https://github.com/morluto/rea/blob/main/.agents/skills/reverse-engineer-anything/SKILL.md) | `/reverse-engineer-anything` | *Still evaluating.* Study shipped software before building a prototype. Requires REA and, for binary decompilation, [Ghidra](https://github.com/NationalSecurityAgency/ghidra) or another native engine. [Setup](docs/tools/rea.md). | External skill / tool | [morluto](https://github.com/morluto/rea) |
-| [Think](https://github.com/tw93/Waza/blob/main/skills/think/SKILL.md) | `/think` | *Still evaluating.* Work through the idea and choose an approach before building. | External skill | [tw93, Waza](https://github.com/tw93/Waza) |
 
 #### Feature workflow
 
-I pick from these based on where the feature stands. Depende sa task.
+I pick from these based on where the feature stands. For an early experiment,
+I also use [Think and Figure It Out](#fast-prototypes-and-pocs).
 
 | Name | Trigger / usage | Description | Type | Author / source |
 | --- | --- | --- | --- | --- |
-| [Grill Me](https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md) | `/grill-me` | Before a feature or project, question assumptions and settle scope. Use [`/prototype`](https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md) during the discussion when an experiment would help. | Skill | [Matt Pocock](https://github.com/mattpocock/skills) |
+| [Grill Me](https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md) | `/grill-me` | Before a feature or project, question assumptions and settle scope. Use [`/prototype`](https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md) during the discussion when an experiment would help. | External skill | [Matt Pocock](https://github.com/mattpocock/skills) |
 | [Chunk Plan for Spec Kit](skills/chunk-plan-for-spec-kit/SKILL.md) | `/chunk-plan-for-spec-kit` | Split a large plan into features with clear boundaries, dependencies, and build order. Keep a focused plan together. | Skill | Mark DL |
 | [Start Spec Feature](skills/start-spec-feat/SKILL.md) | `/start-spec-feat` | Check readiness and specify one feature or selected chunk. Requires [Spec Kit](docs/tools/spec-kit.md) initialized in the project. | Skill | Mark DL |
 | [Continue Spec Development](skills/continue-spec-development/SKILL.md) | `/continue-spec-development` | Resume a feature from its specs and tasks, then continue the requested phase. Requires [Spec Kit](docs/tools/spec-kit.md) and existing feature artifacts. | Skill | Mark DL |
@@ -62,7 +63,6 @@ I use these to review changes, clean up code, and check the app's behavior.
 | [Review Loop for Claude](plugins/claude/review-loop/README.md) | `/review-loop` (personal install); `/review-loop:review-loop` (plugin) | Review and fix a change in Claude using fresh Codex CLI reviewers. Track progress and stop for circular fixes. Supplied feedback supports macOS or opt-in Ubuntu text snapshots. [Setup and requirements](docs/tools/review-loop.md). | Claude plugin / personal skills | Mark DL |
 | [Review Loop for Codex](skills/codex/review-loop/SKILL.md) | `$review-loop` | Review and fix a change in Codex using fresh, read-only subagents. Track progress and stop for circular fixes. Supplied feedback supports macOS or opt-in Ubuntu text snapshots. [Setup and requirements](docs/tools/review-loop.md). | Codex skill | Mark DL |
 | [Simplify](https://code.claude.com/docs/en/commands) | `/simplify` | For code cleanup, review reuse, simplicity, efficiency, and abstractions. Use a separate correctness review. | Built-in skill | Anthropic |
-| [Verify Improve Prompt](.agents/skills/verify-improve-prompt/SKILL.md) | `$verify-improve-prompt` (Codex); `/verify-improve-prompt` (Claude operator) | In this repository, verify Improve Prompt with isolated Codex conversations, retained responses and traces, and required semantic review. Scoped; it does not verify native Claude or the whole stack. [Requirements and scope](docs/tools/verification-skills.md#this-repository-improve-prompt-verification). | Project-local skill | Mark DL |
 
 ### Fixing a bug
 
@@ -73,7 +73,7 @@ varies by integration; the examples use the dotted form.
 | Name | Trigger / usage | Description | Type | Author / source |
 | --- | --- | --- | --- | --- |
 | [Assess bug](docs/tools/spec-kit.md#fixing-a-bug) | `/speckit.bug.assess <report> slug=<name>` | Assess a report against the code and propose a fix without editing product source. | External command | [GitHub](https://github.com/github/spec-kit/tree/main/extensions/bug) |
-| [Fix bug](docs/tools/spec-kit.md#fixing-a-bug) | `/speckit.bug.fix slug=<name>` | From an assessment, apply a scoped fix and record the changes. | External command | [GitHub](https://github.com/github/spec-kit/tree/main/extensions/bug) |
+| [Fix bug](docs/tools/spec-kit.md#fixing-a-bug) | `/speckit.bug.fix slug=<name>` | Fix the cause identified in the assessment and record what changed. | External command | [GitHub](https://github.com/github/spec-kit/tree/main/extensions/bug) |
 | [Test bug fix](docs/tools/spec-kit.md#fixing-a-bug) | `/speckit.bug.test slug=<name>` | After the fix, rerun the reproduction and relevant tests. Report verified, partial, or failed. | External command | [GitHub](https://github.com/github/spec-kit/tree/main/extensions/bug) |
 
 ### Use as needed
@@ -84,22 +84,22 @@ For help choosing a standards skill, see [Engineering standards](#engineering-st
 | --- | --- | --- | --- | --- |
 | [Go Backend Standards](skills/go-backend-standards/SKILL.md) | `/go-backend-standards` | Review Go HTTP services and JSON APIs offline using Mark DL's defaults. Keep your project's conventions when you apply the standards. Spec Kit is optional. | Skill | Mark DL |
 | [Improve Prompt](skills/improve-prompt/SKILL.md) | `/improve-prompt` | Turn a rough idea or draft into a clear prompt, then review it before use. Works for everyday tasks and Spec Kit. | Skill | Mark DL; [guidance credits](skills/improve-prompt/PROVENANCE.md) |
-| [Prototype](https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md) | `/prototype` | Explore a design question with a throwaway prototype. | Skill | [Matt Pocock](https://github.com/mattpocock/skills) |
+| [Prototype](https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md) | `/prototype` | Explore a design question with a throwaway prototype. | External skill | [Matt Pocock](https://github.com/mattpocock/skills) |
 | [Retro](https://github.com/mattpocock/skills/blob/main/skills/engineering/retro/SKILL.md) | `/retro` | After a coding session, identify useful improvements to instructions, automated checks, and tool use. | External skill | [Matt Pocock](https://github.com/mattpocock/skills) |
-| [Spec Kit](docs/tools/spec-kit.md) | `/speckit.specify`, `/speckit.plan`, `/speckit.tasks`, etc. | Develop features through specifications, plans, and tasks. | External tool | [GitHub](https://github.com/github/spec-kit) |
+| [Spec Kit](docs/tools/spec-kit.md) | `/speckit.specify`, `/speckit.plan`, `/speckit.tasks`, etc. | Develop features through specifications, plans, and tasks. | External command | [GitHub](https://github.com/github/spec-kit) |
 | [Standards Resource Review](skills/standards-resource-review/SKILL.md) | `/standards-resource-review` | Check whether a new source adds to or conflicts with an existing rule before you change it. | Skill | Mark DL |
 | [Standards System Creator](skills/standards-system-creator/SKILL.md) | `/standards-system-creator` | Draft a reusable skill and standards for another language or framework. See [creator prerequisites](docs/tools/standards.md#create-a-new-system). | Skill | Mark DL |
 | [Start Session](skills/start-session/SKILL.md) | `/start-session` | Work on tickets in parallel with one Git worktree per ticket. Check existing work, then add a ticket key to create or reuse its checkout. | Skill | Mark DL |
+| [UI](skills/ui/SKILL.md) | `/ui` | Refine a screen using existing styles, then check the rendered layout and interactions across screen sizes. | Adapted skill | [tw93, Waza](https://github.com/tw93/Waza); adapted by Mark DL |
 | [Unslop](https://github.com/poteto/noodle/blob/main/.agents/skills/unslop/SKILL.md) | `/unslop` | When prose feels stiff, remove filler and AI writing habits while preserving meaning and voice. | External skill | [poteto](https://github.com/poteto/noodle) |
 
 ### Trying out
 
-I'm still evaluating these tools in my projects.
+I'm evaluating Setup Bug Duty alongside [Craft Anything and REA](#fast-prototypes-and-pocs).
 
 | Name | Trigger / usage | Description | Type | Author / source |
 | --- | --- | --- | --- | --- |
-| [Setup Bug Duty](skills/setup-bug-duty/SKILL.md) | `/setup-bug-duty` | Check your app after merges or releases. Use `preview` to spot missing platforms and review AI usage before you turn it on. Choose issues, draft fixes or both. Automated follow-up requires a trusted controller. | Skill | Mark DL |
-| [UI](skills/ui/SKILL.md) | `/ui` | When building or refining UI, follow existing product styles and constraints, then inspect the rendered layout and interaction states. | Adapted skill | [tw93, Waza](https://github.com/tw93/Waza); adapted by Mark DL |
+| [Setup Bug Duty](skills/setup-bug-duty/SKILL.md) | `/setup-bug-duty` | *Still evaluating.* Check your app after merges or releases. Use `preview` to spot missing platforms and review AI usage before you turn it on. Choose issues, draft fixes or both. Automated follow-up requires a trusted controller. | Skill | Mark DL |
 
 ## Install what you need
 
@@ -144,19 +144,41 @@ prompts, updates, and removal.
 
 These are examples. Pick the parts you need.
 
-- For a broad feature plan, use `/grill-me` to settle scope and `/prototype` when
-  an experiment helps. `/chunk-plan-for-spec-kit` can find feature boundaries;
-  `/start-spec-feat` and `/continue-spec-development` work on one selected feature
-  through Spec Kit.
-- For a bug report, use `/speckit.bug.assess`, `/speckit.bug.fix`, and
-  `/speckit.bug.test` with the same slug. The
-  [Spec Kit guide](docs/tools/spec-kit.md#fixing-a-bug) explains their required arguments.
-- For a change ready to review, use `/simplify` for code cleanup and Review Loop
-  for review and fix cycles (`/review-loop` in Claude, `$review-loop` in Codex).
-  Run your app's verification skill to check user flows, and use
-  `/maintain-verification-skill` when its saved checks need updating.
+### Plan a feature
+
+**Choose a starting point**
+
+- [Grill Me](https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md) — What belongs in scope? Answer one question at a time.
+- [Think](https://github.com/tw93/Waza/blob/main/skills/think/SKILL.md) — Which approach fits? Compare the trade-offs before coding.
+- [Figure It Out](skills/figure-it-out/SKILL.md) — Will it work? Test the riskiest assumption first.
+
+**Optional fast proof of concept**
+
+- [Prototype](https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md) — Try a small, disposable version of the interaction.
+- [Craft Anything](https://github.com/storytold/craft-anything/blob/main/crates/setup/src/skill.md) (still evaluating) — Study a reference app or website.
+- [REA: Reverse Engineer Anything](https://github.com/morluto/rea/blob/main/.agents/skills/reverse-engineer-anything/SKILL.md) (still evaluating) — Investigate how shipped software works.
+
+**When ready to build**
+
+[Chunk Plan for Spec Kit](skills/chunk-plan-for-spec-kit/SKILL.md) (optional) → [Start Spec Feature](skills/start-spec-feat/SKILL.md) → [Continue Spec Development](skills/continue-spec-development/SKILL.md)
+
+Start with the question that could change your plan. If a quick test answers it, you can stop there. When scope is clear, go straight to Spec Kit. Split the plan only if it contains independent features.
+
+### Fix a bug
+
+[Assess bug](docs/tools/spec-kit.md#fixing-a-bug) → [Fix bug](docs/tools/spec-kit.md#fixing-a-bug) → [Test bug fix](docs/tools/spec-kit.md#fixing-a-bug)
+
+For a bug report, use `/speckit.bug.assess`, `/speckit.bug.fix`, and `/speckit.bug.test` with the same slug. The [Spec Kit guide](docs/tools/spec-kit.md#fixing-a-bug) explains their required arguments.
+
+### Review a change
+
+[Simplify](https://code.claude.com/docs/en/commands) → [Review Loop](docs/tools/review-loop.md) → Run project verification → [Maintain Verification Skill](skills/maintain-verification-skill/SKILL.md) (optional)
+
+For a change ready to review, use Claude Code’s `/simplify` for code cleanup and Review Loop for review and fix cycles (`/review-loop` in Claude, `$review-loop` in Codex). Run your app's verification skill to check user flows, and use `/maintain-verification-skill` when its saved checks need updating.
 
 ### Engineering standards
+
+[Go Backend Standards](skills/go-backend-standards/SKILL.md) · [Standards Resource Review](skills/standards-resource-review/SKILL.md) · [Standards System Creator](skills/standards-system-creator/SKILL.md)
 
 Go Backend Standards covers the defaults I use for Go services. Your project's
 decisions come first. If `chi` already works for your team, keep it. A handler that exposes
@@ -182,7 +204,9 @@ Starting standards for a different stack? Follow the
 `$standards-system-creator preview a Rust standards skill with a testing topic. Show where the files would go without writing them.`
 The generated standards stay in draft until you approve and validate them.
 
-### A shortcut I use
+### Ticket workflow
+
+[Start Session](skills/start-session/SKILL.md) → [Start Spec Feature](skills/start-spec-feat/SKILL.md) → [Continue Spec Development](skills/continue-spec-development/SKILL.md) → [Simplify](https://code.claude.com/docs/en/commands) → [Review Loop](docs/tools/review-loop.md) → [Maintain Verification Skill](skills/maintain-verification-skill/SKILL.md) (optional)
 
 I used to spell out the same feature flow for each ticket in Claude. Using today's
 skill names, I'd start with `/start-session PROJ-123` to prepare the worktree,
@@ -200,6 +224,9 @@ your project, you can save it as a skill too.
 
 ## Documentation and attribution
 
+Maintainers can run [Verify Improve Prompt](docs/tools/verification-skills.md#this-repository-improve-prompt-verification)
+inside this checkout to check changes to Improve Prompt. It stays local to this repository.
+
 - [Engineering standards guide](docs/tools/standards.md) covers setup, source review, and how to maintain rule IDs.
 - [Review Loop guide](docs/tools/review-loop.md): installation, accounts, models,
   invocation, and upgrading existing installations.
@@ -208,6 +235,7 @@ your project, you can save it as a skill too.
 - [Spec Kit guide](docs/tools/spec-kit.md): feature planning and the bug workflow.
 - [Third-party index](THIRD_PARTY.md): authors, sources, and licenses. Each
   included adaptation also has its own PROVENANCE.md.
+- [Catalog guide](catalog/README.md) explains how to update the listings and regenerate the [JSON catalog](catalog/catalog.json).
 - [Contributing](CONTRIBUTING.md): repository layout, packaging, promotion,
   publishing, and versioning rules.
 - [Agent instructions](AGENTS.md): how agents maintain the collection and help

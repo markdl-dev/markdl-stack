@@ -10,9 +10,9 @@ stays with the credited source.
 | Tool | Original author | Source revision and changes | Included license |
 | --- | --- | --- | --- |
 | [Create Verification Skill](skills/create-verification-skill/SKILL.md) | Lauren Tan (poteto), pstack | [Provenance](skills/create-verification-skill/PROVENANCE.md). Local adaptation; original import revision unrecorded. Compared against `519d36aa98955bf680db01bcde5fdfba686dc901` in cursor/plugins. | [MIT](skills/create-verification-skill/LICENSE) |
-| [Figure It Out](skills/figure-it-out/SKILL.md) | Lauren Tan (poteto), pstack | [Provenance](skills/figure-it-out/PROVENANCE.md). Adapted from cursor/plugins at `c86f349b102feb91f1966f8a6a60882a4e601b50`. Under evaluation. | [MIT](skills/figure-it-out/LICENSE) |
+| [Figure It Out](skills/figure-it-out/SKILL.md) | Lauren Tan (poteto), pstack | [Provenance](skills/figure-it-out/PROVENANCE.md). Adapted from cursor/plugins at `c86f349b102feb91f1966f8a6a60882a4e601b50`. | [MIT](skills/figure-it-out/LICENSE) |
 | [Maintain Verification Skill](skills/maintain-verification-skill/SKILL.md) | Lauren Tan (poteto), pstack | [Provenance](skills/maintain-verification-skill/PROVENANCE.md). Local adaptation; original import revision unrecorded. Compared against `519d36aa98955bf680db01bcde5fdfba686dc901`. | [MIT](skills/maintain-verification-skill/LICENSE) |
-| [UI](skills/ui/SKILL.md) | tw93 (Tw93), Waza | [Provenance](skills/ui/PROVENANCE.md). Adapted from tw93/Waza at `2585ee0f46bcefd9adb1b8f5d4ce19184a4d2929`. Under evaluation. | [MIT](skills/ui/LICENSE), plus inherited notices below |
+| [UI](skills/ui/SKILL.md) | tw93 (Tw93), Waza | [Provenance](skills/ui/PROVENANCE.md). Adapted from tw93/Waza at `2585ee0f46bcefd9adb1b8f5d4ce19184a4d2929`. | [MIT](skills/ui/LICENSE), plus inherited notices below |
 
 UI's design reference retains credits for Paul Bakaus's
 [Impeccable](https://github.com/pbakaus/impeccable),
@@ -44,7 +44,7 @@ This index identifies the source; current installation instructions stay upstrea
 | Simplify | Anthropic | [Claude Code commands](https://code.claude.com/docs/en/commands), built into Claude Code |
 | Skill Creator | OpenAI | [Official skill](https://github.com/openai/skills/tree/main/skills/.system/skill-creator), external prerequisite for Standards System Creator |
 | Spec Kit | GitHub | [Spec Kit repository](https://github.com/github/spec-kit#readme) |
-| Think | tw93, Waza | [Upstream skill](https://github.com/tw93/Waza/blob/main/skills/think/SKILL.md), under evaluation |
+| Think | tw93, Waza | [Upstream skill](https://github.com/tw93/Waza/blob/main/skills/think/SKILL.md) |
 | Unslop | poteto | [Upstream skill](https://github.com/poteto/noodle/blob/main/.agents/skills/unslop/SKILL.md) |
 
 The [adaptation audit](docs/adaptation-audit.md) records which installed catalog

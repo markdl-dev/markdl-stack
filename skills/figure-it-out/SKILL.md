@@ -7,7 +7,7 @@ disable-model-invocation: true
 # Figure it out
 
 Adapted from Lauren Tan's (poteto) pstack skill. See [PROVENANCE.md](PROVENANCE.md)
-for its origin and changes. This adaptation remains under evaluation.
+for its origin and changes.
 
 Design the workflow before doing the work. Deliver a bounded plan, evidence for
 its decisions, and verified results within the user's requested scope. The core

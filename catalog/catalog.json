@@ -1,0 +1,667 @@
+{
+  "schema": 1,
+  "retired": [
+    {
+      "id": "review-loop-v2",
+      "title": "Review Loop v2",
+      "retired": "2026-10-27",
+      "reason": "The tested Codex workflow became Review Loop. Use the shorter command in new sessions.",
+      "replacement": "review-loop",
+      "commit": "686c9536f7d2542b2a5a82359f59d83c860efc17"
+    }
+  ],
+  "version": "0.12.0",
+  "skills": [
+    {
+      "slug": "think",
+      "name": "Think",
+      "path": "https://github.com/tw93/Waza/blob/main/skills/think/SKILL.md",
+      "group": "Fast prototypes and POCs",
+      "type": "External skill",
+      "description": "Compare approaches and choose one before you start building.",
+      "credit": "tw93, Waza",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Bring a decision with two plausible approaches and at least one real constraint.",
+        "Share the constraint that would rule out an approach. Ask which uncertainties would change the decision.",
+        "Look for a recommended option, its tradeoffs and the smallest experiment that could change your mind."
+      ],
+      "example": [
+        "Compare options for saving a reading list offline.",
+        "A decision with tradeoffs."
+      ]
+    },
+    {
+      "slug": "figure-it-out",
+      "name": "Figure It Out",
+      "path": "skills/figure-it-out/SKILL.md",
+      "group": "Fast prototypes and POCs",
+      "type": "Adapted skill",
+      "description": "Test risky assumptions early, then build and verify a complex change in small steps.",
+      "credit": "Lauren Tan (poteto), pstack; adapted by Mark DL",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Start when a task spans several steps and the riskiest assumption is unclear.",
+        "Describe the outcome, what the agent can change and what needs to stay untouched. Ask it to test the biggest unknown first.",
+        "Read the evidence for each completed step. An unresolved check should remain visible in the handoff."
+      ],
+      "example": [
+        "Test two approaches to offline search with a small experiment.",
+        "Evidence for choosing an approach."
+      ]
+    },
+    {
+      "slug": "craft-anything",
+      "name": "Craft Anything",
+      "path": "https://github.com/storytold/craft-anything/blob/main/crates/setup/src/skill.md",
+      "group": "Fast prototypes and POCs",
+      "type": "External skill / tool",
+      "description": "Inspect a reference app or website before building a proof of concept. Requires Craft Anything's CLI/MCP setup.",
+      "credit": "storytold",
+      "evaluating": true,
+      "install": null,
+      "guide": [
+        "Use a working reference when screenshots leave interactions unclear. Connect the Craft Anything CLI and MCP tools first.",
+        "Pick a single interaction, such as opening the mobile menu. Record its starting state, trigger and visible result.",
+        "Separate behavior you observed from behavior you inferred. Keep the evidence alongside the prototype."
+      ],
+      "example": [
+        "Inspect the navigation of my local demo and document its interaction states.",
+        "A reference for a prototype."
+      ]
+    },
+    {
+      "slug": "reverse-engineer-anything",
+      "name": "REA: Reverse Engineer Anything",
+      "path": "https://github.com/morluto/rea/blob/main/.agents/skills/reverse-engineer-anything/SKILL.md",
+      "group": "Fast prototypes and POCs",
+      "type": "External skill / tool",
+      "description": "Study shipped software before building a prototype. Requires REA and, for binary decompilation, Ghidra or another native engine. Setup.",
+      "credit": "morluto",
+      "evaluating": true,
+      "install": "npx",
+      "guide": [
+        "Use this for software you own or have permission to study. Set up REA for the platform you are working on.",
+        "Choose a visible behavior in a demo app and ask for a description backed by observable evidence.",
+        "Keep open questions separate from confirmed behavior. Check your conclusions against a second run."
+      ],
+      "example": [
+        "Study the public interface of my demo app and document the observed workflow.",
+        "A behavior map for a prototype."
+      ]
+    },
+    {
+      "slug": "grill-me",
+      "name": "Grill Me",
+      "path": "https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md",
+      "group": "Feature workflow",
+      "type": "External skill",
+      "description": "Before a feature or project, question assumptions and settle scope. Use /prototype during the discussion when an experiment would help.",
+      "credit": "Matt Pocock",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Use this when a feature sounds clear until you try to describe what happens at the edges. Bring a rough brief and the decisions you have already made.",
+        "The grill-me command hands off to grilling. Answer one decision at a time, starting with the question that changes the most downstream choices.",
+        "Ask the agent to restate the agreed scope, the first observable success and what stays out. Prototype a disputed interaction before writing the spec."
+      ],
+      "example": [
+        "Question the scope of my reading list feature. Ask one question at a time.",
+        "Agreed scope and constraints."
+      ]
+    },
+    {
+      "slug": "chunk-plan-for-spec-kit",
+      "name": "Chunk Plan for Spec Kit",
+      "path": "skills/chunk-plan-for-spec-kit/SKILL.md",
+      "group": "Feature workflow",
+      "type": "Skill",
+      "description": "Split a large plan into features with clear boundaries, dependencies, and build order. Keep a focused plan together.",
+      "credit": "Mark DL",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Start with an agreed plan that might be too big for a single feature.",
+        "Ask for the smallest useful outcome that can be verified on its own. Keep dependencies explicit.",
+        "Every requirement should belong to a chunk. A focused plan can stay together."
+      ],
+      "example": [
+        "Split the agreed reading list plan into independent features only where necessary.",
+        "A focused plan or an ordered roadmap."
+      ]
+    },
+    {
+      "slug": "start-spec-feat",
+      "name": "Start Spec Feature",
+      "path": "skills/start-spec-feat/SKILL.md",
+      "group": "Feature workflow",
+      "type": "Skill",
+      "description": "Check readiness and specify one feature or selected chunk. Requires Spec Kit initialized in the project.",
+      "credit": "Mark DL",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Initialize Spec Kit in your project and select one feature, file or roadmap entry.",
+        "Give the exact plan path and chunk identifier. Include agreed constraints and exclusions.",
+        "Read the generated specification and check that every acceptance scenario belongs to your chosen feature."
+      ],
+      "example": [
+        "Specify saving books from the agreed reading list plan.",
+        "One bounded feature specification."
+      ]
+    },
+    {
+      "slug": "continue-spec-development",
+      "name": "Continue Spec Development",
+      "path": "skills/continue-spec-development/SKILL.md",
+      "group": "Feature workflow",
+      "type": "Skill",
+      "description": "Resume a feature from its specs and tasks, then continue the requested phase. Requires Spec Kit and existing feature artifacts.",
+      "credit": "Mark DL",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Open the branch with the existing specification and any plan or task artifacts.",
+        "Name the phase to resume and where to stop. Ask the agent to reconcile current work with the task list.",
+        "Check the recorded task state against actual changes and verification results before continuing."
+      ],
+      "example": [
+        "Resume the current reading list feature through planning and task generation.",
+        "The requested phase and its supporting evidence."
+      ]
+    },
+    {
+      "slug": "create-verification-skill",
+      "name": "Create Verification Skill",
+      "path": "skills/create-verification-skill/SKILL.md",
+      "group": "Review and verification",
+      "type": "Adapted skill",
+      "description": "For a runnable app, create and prove a project-local skill that drives user paths and captures evidence. Walkthrough.",
+      "credit": "Lauren Tan (poteto), pstack; adapted by Mark DL",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Use a runnable app, a known starting state and an account or fixture suitable for testing.",
+        "Describe one user journey with a visible result. Ask the agent to run it and save the evidence, then turn the procedure into a local skill.",
+        "Replay the new skill in a fresh session. Verify that a missing result causes a failure."
+      ],
+      "example": [
+        "Create a local check for saving a book and finding it after reload.",
+        "A tested app-specific skill."
+      ]
+    },
+    {
+      "slug": "maintain-verification-skill",
+      "name": "Maintain Verification Skill",
+      "path": "skills/maintain-verification-skill/SKILL.md",
+      "group": "Review and verification",
+      "type": "Adapted skill",
+      "description": "As the app changes, check an existing verification skill against source and live behavior. Repair map or harness drift and report product regressions.",
+      "credit": "Lauren Tan (poteto), pstack; adapted by Mark DL",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Use this when your saved journey breaks after a change to the product or its test setup.",
+        "Run the existing check before editing it. Compare the failing step with current source and rendered behavior.",
+        "A changed locator may need repair. If the user can no longer finish the journey, keep the regression visible."
+      ],
+      "example": [
+        "Check the saved reading list journey against the running app and report regressions.",
+        "Repaired checks or product findings."
+      ]
+    },
+    {
+      "slug": "review-loop",
+      "name": "Review Loop",
+      "group": "Review and verification",
+      "evaluating": false,
+      "claude": {
+        "slug": "review-loop",
+        "name": "Review Loop for Claude",
+        "path": "plugins/claude/review-loop/README.md",
+        "group": "Review and verification",
+        "type": "Claude plugin / personal skills",
+        "description": "Review and fix a change in Claude using fresh Codex CLI reviewers. Track progress and stop for circular fixes. Supplied feedback supports macOS or opt-in Ubuntu text snapshots. Setup and requirements.",
+        "credit": "Mark DL",
+        "evaluating": false,
+        "install": "npx",
+        "guide": [
+          "Start with a bounded Git diff and a working verification command. For Claude Code, also sign in to Codex CLI and check Node.js and Git.",
+          "Choose the comparison base. Let a fresh reviewer inspect each pass, then validate findings before applying fixes.",
+          "Check why the loop stopped, which checks passed and whether repeated findings need a decision."
+        ],
+        "example": [
+          "Review the current patch, fix confirmed findings and rerun checks.",
+          "Review evidence and a stopping reason."
+        ]
+      },
+      "example": [
+        "Review the current patch, fix confirmed findings and rerun checks.",
+        "Review evidence and a stopping reason."
+      ],
+      "codex": {
+        "slug": "review-loop",
+        "name": "Review Loop for Codex",
+        "path": "skills/codex/review-loop/SKILL.md",
+        "group": "Review and verification",
+        "type": "Codex skill",
+        "description": "Review and fix a change in Codex using fresh, read-only subagents. Track progress and stop for circular fixes. Supplied feedback supports macOS or opt-in Ubuntu text snapshots. Setup and requirements.",
+        "credit": "Mark DL",
+        "evaluating": false,
+        "install": "npx",
+        "guide": [
+          "Start with a bounded Git diff and a working verification command. For Claude Code, also sign in to Codex CLI and check Node.js and Git.",
+          "Choose the comparison base. Let a fresh reviewer inspect each pass, then validate findings before applying fixes.",
+          "Check why the loop stopped, which checks passed and whether repeated findings need a decision."
+        ]
+      }
+    },
+    {
+      "slug": "simplify",
+      "name": "Simplify",
+      "path": "https://code.claude.com/docs/en/commands",
+      "group": "Review and verification",
+      "type": "Built-in skill",
+      "description": "For code cleanup, review reuse, simplicity, efficiency, and abstractions. Use a separate correctness review.",
+      "credit": "Anthropic",
+      "evaluating": false,
+      "install": null,
+      "guide": [
+        "Use the built-in command in Claude Code on a focused change after its behavior is covered.",
+        "Ask for duplication, unnecessary abstractions and avoidable complexity. Keep edits inside the intended diff.",
+        "Compare behavior before and after, then run an independent correctness review."
+      ],
+      "example": [
+        "Review this patch for unnecessary complexity and repeated logic.",
+        "A cleanup pass before correctness review."
+      ]
+    },
+    {
+      "slug": "speckit.bug.assess",
+      "name": "Assess bug",
+      "path": "docs/tools/spec-kit.md#fixing-a-bug",
+      "group": "Fixing a bug",
+      "type": "External command",
+      "description": "Assess a report against the code and propose a fix without editing product source.",
+      "credit": "GitHub",
+      "evaluating": false,
+      "install": null,
+      "guide": [
+        "Enable the Spec Kit bug extension. Gather the smallest reproduction and choose a stable slug.",
+        "Describe the expected and actual behavior. Include the slug that will identify the reports.",
+        "Read the assessment and inspect the proposed fix before allowing changes to product code."
+      ],
+      "example": [
+        "\"Submitting an empty password crashes the login form.\" slug=login-crash",
+        "An assessment without product edits."
+      ]
+    },
+    {
+      "slug": "speckit.bug.fix",
+      "name": "Fix bug",
+      "path": "docs/tools/spec-kit.md#fixing-a-bug",
+      "group": "Fixing a bug",
+      "type": "External command",
+      "description": "Fix the cause identified in the assessment and record what changed.",
+      "credit": "GitHub",
+      "evaluating": false,
+      "install": null,
+      "guide": [
+        "Read the existing assessment and confirm the proposed scope before proceeding.",
+        "Supply the same slug. Ask the agent to limit edits to the assessed cause and record the patch.",
+        "Review the fix report and code changes before running the test stage."
+      ],
+      "example": [
+        "slug=login-crash",
+        "A scoped change and fix report."
+      ]
+    },
+    {
+      "slug": "speckit.bug.test",
+      "name": "Test bug fix",
+      "path": "docs/tools/spec-kit.md#fixing-a-bug",
+      "group": "Fixing a bug",
+      "type": "External command",
+      "description": "After the fix, rerun the reproduction and relevant tests. Report verified, partial, or failed.",
+      "credit": "GitHub",
+      "evaluating": false,
+      "install": null,
+      "guide": [
+        "Start from the saved assessment and fix reports for the same slug.",
+        "Rerun the original reproduction, then the relevant regression tests.",
+        "Inspect the test report. A partial result means there is more to verify."
+      ],
+      "example": [
+        "slug=login-crash",
+        "A verified, partial or failed result."
+      ]
+    },
+    {
+      "slug": "go-backend-standards",
+      "name": "Go Backend Standards",
+      "path": "skills/go-backend-standards/SKILL.md",
+      "group": "Use as needed",
+      "type": "Skill",
+      "description": "Review Go HTTP services and JSON APIs offline using Mark DL's defaults. Keep your project's conventions when you apply the standards. Spec Kit is optional.",
+      "credit": "Mark DL",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Use inside a Go service. Give the agent the service conventions and any intentional exceptions.",
+        "Start with a read-only review of one handler. Ask for concrete findings and the rule behind each one.",
+        "Decide which rules fit your project before applying standards. Preserve the router and document local exceptions."
+      ],
+      "example": [
+        "Review our JSON handlers. Respect our architecture and cite rule IDs. Leave files unchanged.",
+        "Findings mapped to Go standards."
+      ]
+    },
+    {
+      "slug": "improve-prompt",
+      "name": "Improve Prompt",
+      "path": "skills/improve-prompt/SKILL.md",
+      "group": "Use as needed",
+      "type": "Skill",
+      "description": "Turn a rough idea or draft into a clear prompt, then review it before use. Works for everyday tasks and Spec Kit.",
+      "credit": "Mark DL; guidance credits",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Start with the request you would normally type, even if it is incomplete.",
+        "Include the intended reader, useful inputs and a stopping point. Ask for a rewritten prompt to review before use.",
+        "Check that the prompt preserves your constraints and makes no new commitments on your behalf."
+      ],
+      "example": [
+        "Help me clarify this brief before using it: let readers save books.",
+        "A prompt ready for review."
+      ]
+    },
+    {
+      "slug": "prototype",
+      "name": "Prototype",
+      "path": "https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md",
+      "group": "Use as needed",
+      "type": "External skill",
+      "description": "Explore a design question with a throwaway prototype.",
+      "credit": "Matt Pocock",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Choose a single uncertainty that a small working experiment can resolve.",
+        "For a UI question, compare layouts with the same content. For a logic question, try the transitions that might fail.",
+        "Record the decision and discard the experiment when its question is answered."
+      ],
+      "example": [
+        "Compare three layouts for saving a book to a reading list.",
+        "A throwaway experiment to settle a design question."
+      ]
+    },
+    {
+      "slug": "retro",
+      "name": "Retro",
+      "path": "https://github.com/mattpocock/skills/blob/main/skills/engineering/retro/SKILL.md",
+      "group": "Use as needed",
+      "type": "External skill",
+      "description": "After a coding session, identify useful improvements to instructions, automated checks, and tool use.",
+      "credit": "Matt Pocock",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Use at the end of a session while the decisions and failed attempts are still available.",
+        "Ask which repeated interruption cost the most time and how it could be prevented next time.",
+        "Pick one improvement and check whether it helps on the next similar task."
+      ],
+      "example": [
+        "Reflect on this session and suggest one improvement to our checks.",
+        "Actionable lessons from the session."
+      ]
+    },
+    {
+      "slug": "speckit.specify",
+      "name": "Spec Kit",
+      "path": "docs/tools/spec-kit.md",
+      "group": "Use as needed",
+      "type": "External command",
+      "description": "Develop features through specifications, plans, and tasks.",
+      "credit": "GitHub",
+      "evaluating": false,
+      "install": null,
+      "guide": [
+        "Install Spec Kit, choose the appropriate agent integration and initialize the project.",
+        "Describe the user outcome and boundaries. Use the command spelling exposed by your installed integration.",
+        "Review the specification before moving to the plan and task commands."
+      ],
+      "example": [
+        "Let readers save books and revisit them offline.",
+        "A feature specification in the initialized project."
+      ]
+    },
+    {
+      "slug": "standards-resource-review",
+      "name": "Standards Resource Review",
+      "path": "skills/standards-resource-review/SKILL.md",
+      "group": "Use as needed",
+      "type": "Skill",
+      "description": "Check whether a new source adds to or conflicts with an existing rule before you change it.",
+      "credit": "Mark DL",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Open the checkout that owns your standards and provide an article or your notes.",
+        "Ask for a comparison against current rules. Keep proposed changes separate from edits.",
+        "Review overlaps, conflicts and gaps before deciding whether a rule needs a revision."
+      ],
+      "example": [
+        "Compare these notes on test doubles with our Go standards. Propose changes only.",
+        "A coverage and conflict assessment."
+      ]
+    },
+    {
+      "slug": "standards-system-creator",
+      "name": "Standards System Creator",
+      "path": "skills/standards-system-creator/SKILL.md",
+      "group": "Use as needed",
+      "type": "Skill",
+      "description": "Draft a reusable skill and standards for another language or framework. See creator prerequisites.",
+      "credit": "Mark DL",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Read the setup guide and choose a stack and one topic to start with.",
+        "Preview the proposed operator skill, standards bundle and target paths before writing files.",
+        "Review the draft and validation results before activating anything."
+      ],
+      "example": [
+        "Preview a Rust standards skill with a testing topic. Show intended paths without writing files.",
+        "A draft for review before activation."
+      ]
+    },
+    {
+      "slug": "start-session",
+      "name": "Start Session",
+      "path": "skills/start-session/SKILL.md",
+      "group": "Use as needed",
+      "type": "Skill",
+      "description": "Work on tickets in parallel with one Git worktree per ticket. Check existing work, then add a ticket key to create or reuse its checkout.",
+      "credit": "Mark DL",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Open the Git repository and supply a ticket key and the intended base branch.",
+        "Check existing worktrees and local changes before creating a workspace. Reuse the correct checkout when available.",
+        "Confirm the path and active branch before starting ticket work."
+      ],
+      "example": [
+        "PROJ-123",
+        "A new or existing ticket worktree."
+      ]
+    },
+    {
+      "slug": "ui",
+      "name": "UI",
+      "path": "skills/ui/SKILL.md",
+      "group": "Use as needed",
+      "type": "Adapted skill",
+      "description": "Refine a screen using existing styles, then check the rendered layout and interactions across screen sizes.",
+      "credit": "tw93, Waza; adapted by Mark DL",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Use on a screen you can render. Include the user task, product conventions and target sizes.",
+        "Check populated, empty and narrow layouts. Try keyboard navigation and reduced motion.",
+        "Verify that labels still explain the action and important feedback remains visible."
+      ],
+      "example": [
+        "Refine the reading list and check empty states and narrow screens.",
+        "A rendered interface checked against the existing style."
+      ]
+    },
+    {
+      "slug": "unslop",
+      "name": "Unslop",
+      "path": "https://github.com/poteto/noodle/blob/main/.agents/skills/unslop/SKILL.md",
+      "group": "Use as needed",
+      "type": "External skill",
+      "description": "When prose feels stiff, remove filler and AI writing habits while preserving meaning and voice.",
+      "credit": "poteto",
+      "evaluating": false,
+      "install": "npx",
+      "guide": [
+        "Bring a draft, its intended audience and a sample of the voice you want to preserve.",
+        "Ask for a small edit that cuts filler and keeps concrete examples. Mark any exact wording that must survive.",
+        "Read the revision aloud. Compare its factual claims and qualifications with the original."
+      ],
+      "example": [
+        "Edit this introduction for clarity while preserving my voice.",
+        "A leaner draft."
+      ]
+    },
+    {
+      "slug": "setup-bug-duty",
+      "name": "Setup Bug Duty",
+      "path": "skills/setup-bug-duty/SKILL.md",
+      "group": "Trying out",
+      "type": "Skill",
+      "description": "Check your app after merges or releases. Use preview to spot missing platforms and review AI usage before you turn it on. Choose issues, draft fixes or both. Automated follow-up requires a trusted controller.",
+      "credit": "Mark DL",
+      "evaluating": true,
+      "install": "npx",
+      "guide": [
+        "Start in preview mode with your target platforms, user journeys and release triggers.",
+        "Inspect the proposed checks and decide which results should open issues or draft fixes. Live dispatch requires a trusted controller.",
+        "Review coverage gaps, the schedule and expected AI usage before activation. After setup, check the list of active workers and when they use tokens."
+      ],
+      "example": [
+        "preview",
+        "A read-only setup plan and missing platforms."
+      ]
+    }
+  ],
+  "combos": [
+    {
+      "slug": "plan-a-feature",
+      "title": "Plan a feature",
+      "art": "blueprint",
+      "ids": [
+        "chunk-plan-for-spec-kit",
+        "start-spec-feat",
+        "continue-spec-development"
+      ],
+      "optional": [
+        "chunk-plan-for-spec-kit"
+      ],
+      "mode": "sequence",
+      "body": "Start with the question that could change your plan. If a quick test answers it, you can stop there. When scope is clear, go straight to Spec Kit. Split the plan only if it contains independent features.",
+      "starters": [
+        {
+          "skill": "grill-me",
+          "when": "What belongs in scope? Answer one question at a time."
+        },
+        {
+          "skill": "think",
+          "when": "Which approach fits? Compare the trade-offs before coding."
+        },
+        {
+          "skill": "figure-it-out",
+          "when": "Will it work? Test the riskiest assumption first."
+        }
+      ],
+      "experiments": [
+        {
+          "skill": "prototype",
+          "when": "Try a small, disposable version of the interaction."
+        },
+        {
+          "skill": "craft-anything",
+          "when": "Study a reference app or website."
+        },
+        {
+          "skill": "reverse-engineer-anything",
+          "when": "Investigate how shipped software works."
+        }
+      ]
+    },
+    {
+      "slug": "fix-a-bug",
+      "title": "Fix a bug",
+      "art": "beetle",
+      "ids": [
+        "speckit.bug.assess",
+        "speckit.bug.fix",
+        "speckit.bug.test"
+      ],
+      "optional": [],
+      "mode": "sequence",
+      "body": "For a bug report, use /speckit.bug.assess, /speckit.bug.fix, and /speckit.bug.test with the same slug. The Spec Kit guide explains their required arguments."
+    },
+    {
+      "slug": "review-a-change",
+      "title": "Review a change",
+      "art": "shield",
+      "ids": [
+        "simplify",
+        "review-loop",
+        "app-checks",
+        "maintain-verification-skill"
+      ],
+      "optional": [
+        "maintain-verification-skill"
+      ],
+      "mode": "sequence",
+      "body": "For a change ready to review, use Claude Code’s /simplify for code cleanup and Review Loop for review and fix cycles (/review-loop in Claude, $review-loop in Codex). Run your app's verification skill to check user flows, and use /maintain-verification-skill when its saved checks need updating."
+    },
+    {
+      "slug": "engineering-standards",
+      "title": "Engineering standards",
+      "art": "codex",
+      "ids": [
+        "go-backend-standards",
+        "standards-resource-review",
+        "standards-system-creator"
+      ],
+      "optional": [],
+      "mode": "choices",
+      "body": "Use Go Backend Standards to review a service, Standards Resource Review to weigh a new source against existing rules, or Standards System Creator to start a standards set for another language."
+    },
+    {
+      "slug": "ticket-workflow",
+      "title": "Ticket workflow",
+      "art": "ticket",
+      "ids": [
+        "start-session",
+        "start-spec-feat",
+        "continue-spec-development",
+        "simplify",
+        "review-loop",
+        "maintain-verification-skill"
+      ],
+      "optional": [
+        "maintain-verification-skill"
+      ],
+      "mode": "sequence",
+      "body": "Prepare a worktree for the ticket, specify the feature, implement it and review the changes. Refresh verification checks if the app changed. The /ticket shortcut is specific to my Claude project."
+    }
+  ]
+}
