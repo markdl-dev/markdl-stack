@@ -1,0 +1,405 @@
+Fast prototypes and POCs:
+  - id: think
+    guide:
+      - "Bring a decision with two plausible approaches and at least one real constraint."
+      - "Share the constraint that would rule out an approach. Ask which uncertainties would change the decision."
+      - "Look for a recommended option, its tradeoffs and the smallest experiment that could change your mind."
+    title: Think
+    path: https://github.com/tw93/Waza/blob/main/skills/think/SKILL.md
+    usage: "`/think`"
+    description: Compare approaches and choose one before you start building.
+    type: External skill
+    credit: "[tw93, Waza](https://github.com/tw93/Waza)"
+    install: npx
+    example: Compare options for saving a reading list offline.
+    outcome: A decision with tradeoffs.
+  - id: figure-it-out
+    guide:
+      - "Start when a task spans several steps and the riskiest assumption is unclear."
+      - "Describe the outcome, what the agent can change and what needs to stay untouched. Ask it to test the biggest unknown first."
+      - "Read the evidence for each completed step. An unresolved check should remain visible in the handoff."
+    title: Figure It Out
+    path: skills/figure-it-out/SKILL.md
+    usage: "`/figure-it-out`"
+    description: Test risky assumptions early, then build and verify a complex change in small steps.
+    type: Adapted skill
+    credit: "[Lauren Tan (poteto), pstack](https://github.com/cursor/plugins/tree/main/pstack); adapted by
+      Mark DL"
+    install: npx
+    example: Test two approaches to offline search with a small experiment.
+    outcome: Evidence for choosing an approach.
+  - id: craft-anything
+    guide:
+      - "Use a working reference when screenshots leave interactions unclear. Connect the Craft Anything CLI and MCP tools first."
+      - "Pick a single interaction, such as opening the mobile menu. Record its starting state, trigger and visible result."
+      - "Separate behavior you observed from behavior you inferred. Keep the evidence alongside the prototype."
+    title: Craft Anything
+    path: https://github.com/storytold/craft-anything/blob/main/crates/setup/src/skill.md
+    usage: "`/craft-anything`"
+    description: Inspect a reference app or website before building a proof of concept. Requires Craft
+      Anything's [CLI/MCP setup](docs/tools/craft-anything.md).
+    type: External skill / tool
+    credit: "[storytold](https://github.com/storytold/craft-anything)"
+    status: evaluating
+    example: Inspect the navigation of my local demo and document its interaction states.
+    outcome: A reference for a prototype.
+  - id: reverse-engineer-anything
+    guide:
+      - "Use this for software you own or have permission to study. Set up REA for the platform you are working on."
+      - "Choose a visible behavior in a demo app and ask for a description backed by observable evidence."
+      - "Keep open questions separate from confirmed behavior. Check your conclusions against a second run."
+    title: "REA: Reverse Engineer Anything"
+    path: https://github.com/morluto/rea/blob/main/.agents/skills/reverse-engineer-anything/SKILL.md
+    usage: "`/reverse-engineer-anything`"
+    description: Study shipped software before building a prototype. Requires REA and, for binary
+      decompilation, [Ghidra](https://github.com/NationalSecurityAgency/ghidra) or another native engine.
+      [Setup](docs/tools/rea.md).
+    type: External skill / tool
+    credit: "[morluto](https://github.com/morluto/rea)"
+    status: evaluating
+    install: npx
+    example: Study the public interface of my demo app and document the observed workflow.
+    outcome: A behavior map for a prototype.
+Feature workflow:
+  - id: grill-me
+    guide:
+      - "Use this when a feature sounds clear until you try to describe what happens at the edges. Bring a rough brief and the decisions you have already made."
+      - "The grill-me command hands off to grilling. Answer one decision at a time, starting with the question that changes the most downstream choices."
+      - "Ask the agent to restate the agreed scope, the first observable success and what stays out. Prototype a disputed interaction before writing the spec."
+    title: Grill Me
+    path: https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md
+    usage: "`/grill-me`"
+    description: Before a feature or project, question assumptions and settle scope. Use
+      [`/prototype`](https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md)
+      during the discussion when an experiment would help.
+    type: External skill
+    credit: "[Matt Pocock](https://github.com/mattpocock/skills)"
+    install: npx
+    example: Question the scope of my reading list feature. Ask one question at a time.
+    outcome: Agreed scope and constraints.
+  - id: chunk-plan-for-spec-kit
+    guide:
+      - "Start with an agreed plan that might be too big for a single feature."
+      - "Ask for the smallest useful outcome that can be verified on its own. Keep dependencies explicit."
+      - "Every requirement should belong to a chunk. A focused plan can stay together."
+    title: Chunk Plan for Spec Kit
+    path: skills/chunk-plan-for-spec-kit/SKILL.md
+    usage: "`/chunk-plan-for-spec-kit`"
+    description: Split a large plan into features with clear boundaries, dependencies, and build order. Keep
+      a focused plan together.
+    type: Skill
+    credit: Mark DL
+    install: npx
+    example: Split the agreed reading list plan into independent features only where necessary.
+    outcome: A focused plan or an ordered roadmap.
+  - id: start-spec-feat
+    guide:
+      - "Initialize Spec Kit in your project and select one feature, file or roadmap entry."
+      - "Give the exact plan path and chunk identifier. Include agreed constraints and exclusions."
+      - "Read the generated specification and check that every acceptance scenario belongs to your chosen feature."
+    title: Start Spec Feature
+    path: skills/start-spec-feat/SKILL.md
+    usage: "`/start-spec-feat`"
+    description: Check readiness and specify one feature or selected chunk. Requires [Spec
+      Kit](docs/tools/spec-kit.md) initialized in the project.
+    type: Skill
+    credit: Mark DL
+    install: npx
+    example: Specify saving books from the agreed reading list plan.
+    outcome: One bounded feature specification.
+  - id: continue-spec-development
+    guide:
+      - "Open the branch with the existing specification and any plan or task artifacts."
+      - "Name the phase to resume and where to stop. Ask the agent to reconcile current work with the task list."
+      - "Check the recorded task state against actual changes and verification results before continuing."
+    title: Continue Spec Development
+    path: skills/continue-spec-development/SKILL.md
+    usage: "`/continue-spec-development`"
+    description: Resume a feature from its specs and tasks, then continue the requested phase. Requires [Spec
+      Kit](docs/tools/spec-kit.md) and existing feature artifacts.
+    type: Skill
+    credit: Mark DL
+    install: npx
+    example: Resume the current reading list feature through planning and task generation.
+    outcome: The requested phase and its supporting evidence.
+Review and verification:
+  - id: create-verification-skill
+    guide:
+      - "Use a runnable app, a known starting state and an account or fixture suitable for testing."
+      - "Describe one user journey with a visible result. Ask the agent to run it and save the evidence, then turn the procedure into a local skill."
+      - "Replay the new skill in a fresh session. Verify that a missing result causes a failure."
+    title: Create Verification Skill
+    path: skills/create-verification-skill/SKILL.md
+    usage: "`/create-verification-skill`"
+    description: For a runnable app, create and prove a project-local skill that drives user paths and
+      captures evidence. [Walkthrough](docs/tools/verification-skills.md).
+    type: Adapted skill
+    credit: "[Lauren Tan (poteto), pstack](https://github.com/cursor/plugins/tree/main/pstack); adapted by
+      Mark DL"
+    install: npx
+    example: Create a local check for saving a book and finding it after reload.
+    outcome: A tested app-specific skill.
+  - id: maintain-verification-skill
+    guide:
+      - "Use this when your saved journey breaks after a change to the product or its test setup."
+      - "Run the existing check before editing it. Compare the failing step with current source and rendered behavior."
+      - "A changed locator may need repair. If the user can no longer finish the journey, keep the regression visible."
+    title: Maintain Verification Skill
+    path: skills/maintain-verification-skill/SKILL.md
+    usage: "`/maintain-verification-skill`"
+    description: As the app changes, check an existing verification skill against source and live behavior.
+      Repair map or harness drift and report product regressions.
+    type: Adapted skill
+    credit: "[Lauren Tan (poteto), pstack](https://github.com/cursor/plugins/tree/main/pstack); adapted by
+      Mark DL"
+    install: npx
+    example: Check the saved reading list journey against the running app and report regressions.
+    outcome: Repaired checks or product findings.
+  - id: review-loop
+    guide:
+      - "Start with a bounded Git diff and a working verification command. For Claude Code, also sign in to Codex CLI and check Node.js and Git."
+      - "Choose the comparison base. Let a fresh reviewer inspect each pass, then validate findings before applying fixes."
+      - "Check why the loop stopped, which checks passed and whether repeated findings need a decision."
+    title: Review Loop for Claude
+    path: plugins/claude/review-loop/README.md
+    usage: "`/review-loop` (personal install); `/review-loop:review-loop` (plugin)"
+    description: Review and fix a change in Claude using fresh Codex CLI reviewers. Track progress and stop
+      for circular fixes. Supplied feedback supports macOS or opt-in Ubuntu text snapshots. [Setup and
+      requirements](docs/tools/review-loop.md).
+    type: Claude plugin / personal skills
+    credit: Mark DL
+    agent: claude
+    install: npx
+    example: Review the current patch, fix confirmed findings and rerun checks.
+    outcome: Review evidence and a stopping reason.
+  - id: review-loop
+    guide:
+      - "Start with a bounded Git diff and a working verification command. For Claude Code, also sign in to Codex CLI and check Node.js and Git."
+      - "Choose the comparison base. Let a fresh reviewer inspect each pass, then validate findings before applying fixes."
+      - "Check why the loop stopped, which checks passed and whether repeated findings need a decision."
+    title: Review Loop for Codex
+    path: skills/codex/review-loop/SKILL.md
+    usage: "`$review-loop`"
+    description: Review and fix a change in Codex using fresh, read-only subagents. Track progress and stop
+      for circular fixes. Supplied feedback supports macOS or opt-in Ubuntu text snapshots. [Setup and
+      requirements](docs/tools/review-loop.md).
+    type: Codex skill
+    credit: Mark DL
+    agent: codex
+    install: npx
+  - id: simplify
+    guide:
+      - "Use the built-in command in Claude Code on a focused change after its behavior is covered."
+      - "Ask for duplication, unnecessary abstractions and avoidable complexity. Keep edits inside the intended diff."
+      - "Compare behavior before and after, then run an independent correctness review."
+    title: Simplify
+    path: https://code.claude.com/docs/en/commands
+    usage: "`/simplify`"
+    description: For code cleanup, review reuse, simplicity, efficiency, and abstractions. Use a separate
+      correctness review.
+    type: Built-in skill
+    credit: Anthropic
+    example: Review this patch for unnecessary complexity and repeated logic.
+    outcome: A cleanup pass before correctness review.
+Fixing a bug:
+  - id: speckit.bug.assess
+    guide:
+      - "Enable the Spec Kit bug extension. Gather the smallest reproduction and choose a stable slug."
+      - "Describe the expected and actual behavior. Include the slug that will identify the reports."
+      - "Read the assessment and inspect the proposed fix before allowing changes to product code."
+    title: Assess bug
+    path: docs/tools/spec-kit.md#fixing-a-bug
+    usage: "`/speckit.bug.assess <report> slug=<name>`"
+    description: Assess a report against the code and propose a fix without editing product source.
+    type: External command
+    credit: "[GitHub](https://github.com/github/spec-kit/tree/main/extensions/bug)"
+    example: '"Submitting an empty password crashes the login form." slug=login-crash'
+    outcome: An assessment without product edits.
+  - id: speckit.bug.fix
+    guide:
+      - "Read the existing assessment and confirm the proposed scope before proceeding."
+      - "Supply the same slug. Ask the agent to limit edits to the assessed cause and record the patch."
+      - "Review the fix report and code changes before running the test stage."
+    title: Fix bug
+    path: docs/tools/spec-kit.md#fixing-a-bug
+    usage: "`/speckit.bug.fix slug=<name>`"
+    description: Fix the cause identified in the assessment and record what changed.
+    type: External command
+    credit: "[GitHub](https://github.com/github/spec-kit/tree/main/extensions/bug)"
+    example: slug=login-crash
+    outcome: A scoped change and fix report.
+  - id: speckit.bug.test
+    guide:
+      - "Start from the saved assessment and fix reports for the same slug."
+      - "Rerun the original reproduction, then the relevant regression tests."
+      - "Inspect the test report. A partial result means there is more to verify."
+    title: Test bug fix
+    path: docs/tools/spec-kit.md#fixing-a-bug
+    usage: "`/speckit.bug.test slug=<name>`"
+    description: After the fix, rerun the reproduction and relevant tests. Report verified, partial, or failed.
+    type: External command
+    credit: "[GitHub](https://github.com/github/spec-kit/tree/main/extensions/bug)"
+    example: slug=login-crash
+    outcome: A verified, partial or failed result.
+Use as needed:
+  - id: go-backend-standards
+    guide:
+      - "Use inside a Go service. Give the agent the service conventions and any intentional exceptions."
+      - "Start with a read-only review of one handler. Ask for concrete findings and the rule behind each one."
+      - "Decide which rules fit your project before applying standards. Preserve the router and document local exceptions."
+    title: Go Backend Standards
+    path: skills/go-backend-standards/SKILL.md
+    usage: "`/go-backend-standards`"
+    description: Review Go HTTP services and JSON APIs offline using Mark DL's defaults. Keep your project's
+      conventions when you apply the standards. Spec Kit is optional.
+    type: Skill
+    credit: Mark DL
+    install: npx
+    example: Review our JSON handlers. Respect our architecture and cite rule IDs. Leave files unchanged.
+    outcome: Findings mapped to Go standards.
+  - id: improve-prompt
+    guide:
+      - "Start with the request you would normally type, even if it is incomplete."
+      - "Include the intended reader, useful inputs and a stopping point. Ask for a rewritten prompt to review before use."
+      - "Check that the prompt preserves your constraints and makes no new commitments on your behalf."
+    title: Improve Prompt
+    path: skills/improve-prompt/SKILL.md
+    usage: "`/improve-prompt`"
+    description: Turn a rough idea or draft into a clear prompt, then review it before use. Works for
+      everyday tasks and Spec Kit.
+    type: Skill
+    credit: Mark DL; [guidance credits](skills/improve-prompt/PROVENANCE.md)
+    install: npx
+    example: "Help me clarify this brief before using it: let readers save books."
+    outcome: A prompt ready for review.
+  - id: prototype
+    guide:
+      - "Choose a single uncertainty that a small working experiment can resolve."
+      - "For a UI question, compare layouts with the same content. For a logic question, try the transitions that might fail."
+      - "Record the decision and discard the experiment when its question is answered."
+    title: Prototype
+    path: https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md
+    usage: "`/prototype`"
+    description: Explore a design question with a throwaway prototype.
+    type: External skill
+    credit: "[Matt Pocock](https://github.com/mattpocock/skills)"
+    install: npx
+    example: Compare three layouts for saving a book to a reading list.
+    outcome: A throwaway experiment to settle a design question.
+  - id: retro
+    guide:
+      - "Use at the end of a session while the decisions and failed attempts are still available."
+      - "Ask which repeated interruption cost the most time and how it could be prevented next time."
+      - "Pick one improvement and check whether it helps on the next similar task."
+    title: Retro
+    path: https://github.com/mattpocock/skills/blob/main/skills/engineering/retro/SKILL.md
+    usage: "`/retro`"
+    description: After a coding session, identify useful improvements to instructions, automated checks, and
+      tool use.
+    type: External skill
+    credit: "[Matt Pocock](https://github.com/mattpocock/skills)"
+    install: npx
+    example: Reflect on this session and suggest one improvement to our checks.
+    outcome: Actionable lessons from the session.
+  - id: speckit.specify
+    guide:
+      - "Install Spec Kit, choose the appropriate agent integration and initialize the project."
+      - "Describe the user outcome and boundaries. Use the command spelling exposed by your installed integration."
+      - "Review the specification before moving to the plan and task commands."
+    title: Spec Kit
+    path: docs/tools/spec-kit.md
+    usage: "`/speckit.specify`, `/speckit.plan`, `/speckit.tasks`, etc."
+    description: Develop features through specifications, plans, and tasks.
+    type: External command
+    credit: "[GitHub](https://github.com/github/spec-kit)"
+    example: Let readers save books and revisit them offline.
+    outcome: A feature specification in the initialized project.
+  - id: standards-resource-review
+    guide:
+      - "Open the checkout that owns your standards and provide an article or your notes."
+      - "Ask for a comparison against current rules. Keep proposed changes separate from edits."
+      - "Review overlaps, conflicts and gaps before deciding whether a rule needs a revision."
+    title: Standards Resource Review
+    path: skills/standards-resource-review/SKILL.md
+    usage: "`/standards-resource-review`"
+    description: Check whether a new source adds to or conflicts with an existing rule before you change it.
+    type: Skill
+    credit: Mark DL
+    install: npx
+    example: Compare these notes on test doubles with our Go standards. Propose changes only.
+    outcome: A coverage and conflict assessment.
+  - id: standards-system-creator
+    guide:
+      - "Read the setup guide and choose a stack and one topic to start with."
+      - "Preview the proposed operator skill, standards bundle and target paths before writing files."
+      - "Review the draft and validation results before activating anything."
+    title: Standards System Creator
+    path: skills/standards-system-creator/SKILL.md
+    usage: "`/standards-system-creator`"
+    description: Draft a reusable skill and standards for another language or framework. See [creator
+      prerequisites](docs/tools/standards.md#create-a-new-system).
+    type: Skill
+    credit: Mark DL
+    install: npx
+    example: Preview a Rust standards skill with a testing topic. Show intended paths without writing files.
+    outcome: A draft for review before activation.
+  - id: start-session
+    guide:
+      - "Open the Git repository and supply a ticket key and the intended base branch."
+      - "Check existing worktrees and local changes before creating a workspace. Reuse the correct checkout when available."
+      - "Confirm the path and active branch before starting ticket work."
+    title: Start Session
+    path: skills/start-session/SKILL.md
+    usage: "`/start-session`"
+    description: Work on tickets in parallel with one Git worktree per ticket. Check existing work, then add
+      a ticket key to create or reuse its checkout.
+    type: Skill
+    credit: Mark DL
+    install: npx
+    example: PROJ-123
+    outcome: A new or existing ticket worktree.
+  - id: ui
+    guide:
+      - "Use on a screen you can render. Include the user task, product conventions and target sizes."
+      - "Check populated, empty and narrow layouts. Try keyboard navigation and reduced motion."
+      - "Verify that labels still explain the action and important feedback remains visible."
+    title: UI
+    path: skills/ui/SKILL.md
+    usage: "`/ui`"
+    description: Refine a screen using existing styles, then check the rendered layout and interactions
+      across screen sizes.
+    type: Adapted skill
+    credit: "[tw93, Waza](https://github.com/tw93/Waza); adapted by Mark DL"
+    install: npx
+    example: Refine the reading list and check empty states and narrow screens.
+    outcome: A rendered interface checked against the existing style.
+  - id: unslop
+    guide:
+      - "Bring a draft, its intended audience and a sample of the voice you want to preserve."
+      - "Ask for a small edit that cuts filler and keeps concrete examples. Mark any exact wording that must survive."
+      - "Read the revision aloud. Compare its factual claims and qualifications with the original."
+    title: Unslop
+    path: https://github.com/poteto/noodle/blob/main/.agents/skills/unslop/SKILL.md
+    usage: "`/unslop`"
+    description: When prose feels stiff, remove filler and AI writing habits while preserving meaning and voice.
+    type: External skill
+    credit: "[poteto](https://github.com/poteto/noodle)"
+    install: npx
+    example: Edit this introduction for clarity while preserving my voice.
+    outcome: A leaner draft.
+Trying out:
+  - id: setup-bug-duty
+    guide:
+      - "Start in preview mode with your target platforms, user journeys and release triggers."
+      - "Inspect the proposed checks and decide which results should open issues or draft fixes. Live dispatch requires a trusted controller."
+      - "Review coverage gaps, the schedule and expected AI usage before activation. After setup, check the list of active workers and when they use tokens."
+    title: Setup Bug Duty
+    path: skills/setup-bug-duty/SKILL.md
+    usage: "`/setup-bug-duty`"
+    description: Check your app after merges or releases. Use `preview` to spot missing platforms and review AI usage before you turn it on. Choose issues, draft fixes or both. Automated follow-up requires a trusted controller.
+    type: Skill
+    credit: Mark DL
+    status: evaluating
+    install: npx
+    example: preview
+    outcome: A read-only setup plan and missing platforms.

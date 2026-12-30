@@ -8,7 +8,7 @@
 - License: Waza MIT, preserved in [LICENSE](LICENSE), with the inherited
   credits and licenses below.
 - Adaptation maintained by: Mark DL.
-- Status: under evaluation.
+- Status: adopted. See validation limits below.
 
 ## Changes
 
@@ -21,6 +21,12 @@ frameworks and content, and make absent companion skills optional.
 Remove Waza-specific `when_to_use` and `dispatch_intent` metadata for shared
 frontmatter compatibility. For sharing, generalize the React standards reference
 and exclude private intake records. This record replaces local SOURCE.json.
+
+On 2026-12-30, compared the pinned skill with
+[Waza at 21c5ea31](https://github.com/tw93/Waza/tree/21c5ea31d7dc87fcfb527f0ff5442f07ea74473a/skills/ui).
+Added checks for preserving meaning in shorter copy and keeping progress
+visible with reduced motion in `references/local-integration.md`. The original
+import and its seven upstream references remain pinned above.
 
 ## Inherited credits
 

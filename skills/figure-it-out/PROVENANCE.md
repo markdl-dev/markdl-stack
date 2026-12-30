@@ -9,7 +9,7 @@
 - Local adaptation reviewed on 2026-10-14; promoted on 2026-10-27.
 - License: upstream MIT; [LICENSE](LICENSE) retains Lauren Tan's notice.
 - Adaptation maintained by: Mark DL.
-- Status: under evaluation.
+- Status: adopted. See validation limits below.
 
 ## Changes
 

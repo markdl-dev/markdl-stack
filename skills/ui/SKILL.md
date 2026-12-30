@@ -6,7 +6,7 @@ description: "Produces distinctive production UI and screenshot-grounded visual 
 # UI: Build It With a Point of View
 
 Adapted from tw93's Waza UI skill. See [PROVENANCE.md](PROVENANCE.md) for the
-source, local changes, and inherited credits. This adaptation remains under evaluation.
+source, local changes, and inherited credits.
 
 ## Local integration (read first)
 

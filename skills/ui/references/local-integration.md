@@ -31,8 +31,15 @@ in particular, the Tailwind v4 table is not migration guidance.
 
 Use perceptible pressed, selected, focused, and pending states appropriate to the
 control. Movement is optional; respect reduced motion and high-frequency use.
+With reduced motion enabled, remove the movement itself and keep a visible
+state change. Check that progress still reads as active without animation.
 Avoid mandatory press scaling, font replacement, ornamental motion, and new font
 downloads or purchases solely to satisfy the upstream aesthetic checklist.
+
+Before shortening copy, read the heading and the proposed text together.
+Keep the affected feature, the action, and any limit that changes what a reader
+can expect. Check the whole rendered group at the narrowest supported width.
+If the shorter wording implies broader support, restore the qualification.
 
 For dynamically opened user documents, preserve the source text and code, and
 fix the viewer's presentation. Runtime syntax highlighting is valid when content

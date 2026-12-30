@@ -1,0 +1,6 @@
+- id: review-loop-v2
+  title: Review Loop v2
+  retired: "2026-10-27"
+  reason: The tested Codex workflow became Review Loop. Use the shorter command in new sessions.
+  replacement: review-loop
+  commit: 686c9536f7d2542b2a5a82359f59d83c860efc17

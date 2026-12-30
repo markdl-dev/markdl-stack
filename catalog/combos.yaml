@@ -1,0 +1,124 @@
+- id: plan-a-feature
+  title: Plan a feature
+  art: blueprint
+  starters:
+    - skill: grill-me
+      when: What belongs in scope? Answer one question at a time.
+    - skill: think
+      when: Which approach fits? Compare the trade-offs before coding.
+    - skill: figure-it-out
+      when: Will it work? Test the riskiest assumption first.
+  experiments:
+    - skill: prototype
+      when: Try a small, disposable version of the interaction.
+    - skill: craft-anything
+      when: Study a reference app or website.
+    - skill: reverse-engineer-anything
+      when: Investigate how shipped software works.
+  steps:
+    - skill: chunk-plan-for-spec-kit
+      optional: true
+    - start-spec-feat
+    - continue-spec-development
+  notes: Start with the question that could change your plan. If a quick test answers it, you can stop there.
+    When scope is clear, go straight to Spec Kit. Split the plan only if it contains independent features.
+- id: fix-a-bug
+  title: Fix a bug
+  art: beetle
+  steps:
+    - speckit.bug.assess
+    - speckit.bug.fix
+    - speckit.bug.test
+  notes: For a bug report, use `/speckit.bug.assess`, `/speckit.bug.fix`, and `/speckit.bug.test` with the
+    same slug. The [Spec Kit guide](docs/tools/spec-kit.md#fixing-a-bug) explains their required
+    arguments.
+- id: review-a-change
+  title: Review a change
+  art: shield
+  steps:
+    - simplify
+    - review-loop
+    - app-checks
+    - skill: maintain-verification-skill
+      optional: true
+  notes: For a change ready to review, use Claude Code’s `/simplify` for code cleanup and Review Loop for review and fix
+    cycles (`/review-loop` in Claude, `$review-loop` in Codex). Run your app's verification skill to
+    check user flows, and use `/maintain-verification-skill` when its saved checks need updating.
+- id: engineering-standards
+  title: Engineering standards
+  art: codex
+  mode: choices
+  steps:
+    - go-backend-standards
+    - standards-resource-review
+    - standards-system-creator
+  summary: Use Go Backend Standards to review a service, Standards Resource Review to weigh a new source against existing rules, or Standards System Creator to start a standards set for another language.
+  notes: >-
+    Go Backend Standards covers the defaults I use for Go services. Your project's
+
+    decisions come first. If `chi` already works for your team, keep it. A handler that exposes
+
+    SQL details to clients needs a fix whichever router you use.
+
+
+    For a Go service, [install](#install-what-you-need) just Go Backend Standards.
+
+    It works offline. Run either prompt in the service repository. In Claude,
+
+    replace the leading `$` with `/`.
+
+
+    - Before merging a change, try `$go-backend-standards review our JSON handlers. Respect our
+    architecture, explain the impact of each finding, and cite the rule IDs. Leave files unchanged.`
+
+    - To give future contributors the same guidance, ask `$go-backend-standards apply the HTTP and JSON
+    API standards. Keep our router and document local exceptions.`
+      This copies the relevant files into `docs/standards/` and adds a pointer in
+      `AGENTS.md`. Ask for a refresh when you want to pick up later changes.
+
+    When you find a useful article, open the checkout where you maintain the
+
+    standards and attach the article or your notes. Try
+
+    `$standards-resource-review compare these notes on test doubles with our Go standards. Show which
+    rules already cover them and propose changes only.`
+
+    The [Go topic map](skills/go-backend-standards/TOPICS.md) helps you find the
+
+    existing rule before adding another one.
+
+
+    Starting standards for a different stack? Follow the
+
+    [creator setup](docs/tools/standards.md#create-a-new-system), then try
+
+    `$standards-system-creator preview a Rust standards skill with a testing topic. Show where the files
+    would go without writing them.`
+
+    The generated standards stay in draft until you approve and validate them.
+- id: ticket-workflow
+  title: Ticket workflow
+  art: ticket
+  steps:
+    - start-session
+    - start-spec-feat
+    - continue-spec-development
+    - simplify
+    - review-loop
+    - skill: maintain-verification-skill
+      optional: true
+  summary: Prepare a worktree for the ticket, specify the feature, implement it and review the changes. Refresh verification checks if the app changed. The /ticket shortcut is specific to my Claude project.
+  notes: |-
+    I used to spell out the same feature flow for each ticket in Claude. Using today's
+    skill names, I'd start with `/start-session PROJ-123` to prepare the worktree,
+    then `/start-spec-feat` and `/continue-spec-development` to specify and build the
+    feature. After the code changes came `/simplify` and `/review-loop`, with
+    `/maintain-verification-skill` when the app's checks needed updating.
+
+    Now I use **`/ticket PROJ-123`**. The project skill carries that sequence, switches
+    to the bug workflow when needed, and includes the app checks and evidence steps.
+    I don't have to spell out the prompt or remember each check.
+
+    My `/ticket` is a Claude project skill; it isn't bundled here. Shipping still
+    follows the project's approval rules. Once you know which combination works for
+    your project, you can save it as a skill too.
