@@ -5,6 +5,13 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.11.0 - 2026-12-30
+
+### Added
+
+- Setup Bug Duty checks every shipped platform and recommends rerunning setup when existing coverage misses a client.
+- Setup Bug Duty now installs and manages hourly macOS merge checks. Checks scan recently updated PRs and exit quietly when paused. Observation runs without a model; a pinned project controller can handle pending work.
+
 ## 0.10.0 - 2026-12-30
 
 ### Added
