@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from duty import select, dispatch, read
+from duty import discover, main, select, dispatch, read
 
 
 class Scheduler(unittest.TestCase):
@@ -24,6 +24,38 @@ class Scheduler(unittest.TestCase):
         file.write_text('#!/usr/bin/env python3\n' + code)
         file.chmod(0o700)
         self.cfg['live'] = hashlib.sha256(file.read_bytes()).hexdigest()
+
+    def test_incremental_scan(self):
+        self.cfg.update(start=42, gh='gh')
+        start = '2026-01-01T00:00:00Z'
+        recent = '2026-01-05T00:00:00Z'
+        anchor = dict(number=42, branch='main', merged_at=start, merge_commit_sha='c'*40)
+        old = dict(updated_at=start, merged_at=None)
+        merged = dict(number=2, updated_at=recent, merged_at=recent, merge_commit_sha='b'*40)
+        self.state.update(cursor=recent, pending=self.events[:1])
+        pages = [anchor, [dict(old, updated_at=recent)]*100, [merged]+[old]*99]
+        with patch('duty.sp.check_output', side_effect=list(map(json.dumps, pages))) as api:
+            result = discover(self.cfg, self.state)
+            self.assertEqual(api.call_count, 3)
+            self.assertIn('sort=updated', api.call_args.args[0][4])
+            self.assertEqual(result, [self.events[0], '42:'+'c'*40, self.events[1]])
+
+    def test_paused_tick(self):
+        import os
+        previous = os.umask(0o077)
+        self.addCleanup(os.umask, previous)
+        with patch('duty.Path.home', return_value=self.root), patch('duty.sys.platform', 'darwin'), \
+                patch('duty.os.getuid', return_value=self.root.stat().st_uid), \
+                patch('duty.loaded', return_value=False), patch('duty.shutil.which', return_value='/bin/gh'), \
+                patch('duty.sp.run'), patch('duty.discover') as scan:
+            (self.root/'Library'/'LaunchAgents').mkdir(parents=True)
+            with patch('sys.argv', ['duty', 'install', 'demo/app', '--start', '42']):
+                main()
+            scan.reset_mock()
+            for command in ('pause', 'run'):
+                with patch('sys.argv', ['duty', command, 'demo/app']):
+                    main()
+            scan.assert_not_called()
 
     def test_backlog(self):
         rows = ['2026-01-01T00:00:00Z\t0\t'+'c'*40]

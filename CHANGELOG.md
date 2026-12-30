@@ -9,7 +9,7 @@ for the update rules.
 
 ### Added
 
-- Setup Bug Duty now installs and manages hourly macOS merge checks. Observation runs without a model; a pinned project controller can handle pending work.
+- Setup Bug Duty now installs and manages hourly macOS merge checks. Checks scan recently updated PRs and exit quietly when paused. Observation runs without a model; a pinned project controller can handle pending work.
 
 ## 0.10.0 - 2026-12-30
 

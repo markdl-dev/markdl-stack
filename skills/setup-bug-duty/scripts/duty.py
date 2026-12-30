@@ -1,5 +1,6 @@
 """Per-user macOS scheduler. No credentials, model calls or PR code in discovery."""
 import argparse
+from contextlib import ExitStack
 import fcntl
 import hashlib
 import json
@@ -31,13 +32,39 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def discover(cfg):
-    url = 'repos/{repo}/pulls?state=closed&base={branch}&per_page=100'.format(**cfg)
-    rows = sp.check_output([cfg['gh'], 'api', '--hostname', 'github.com', '--paginate',
-                            url, '--jq', '.[] | select(.merged_at != null) | '
-                            '[.merged_at,.number,.merge_commit_sha] | @tsv'],
-                           text=True, timeout=120)
-    return select(rows, cfg['start'])
+def discover(cfg, state=None):
+    api = [cfg['gh'], 'api', '--hostname', 'github.com']
+    url = 'repos/{repo}/pulls'.format(**cfg)
+    anchor = json.loads(sp.check_output(api + [url + '/' + str(cfg['start']),
+        '--jq', '{merged_at,number,merge_commit_sha,branch:.base.ref}'],
+        text=True, timeout=30))
+    start = anchor['merged_at']
+    require(start and anchor['branch'] == cfg['branch'] and anchor['number'] == cfg['start'],
+            'Cannot verify starting merge')
+    rows = [f"{start}\t{anchor['number']}\t{anchor['merge_commit_sha']}"]
+    # A merge updates even a years-old PR. Re-read the latest merge boundary
+    # inclusively, and retain unprocessed work across incremental scans.
+    cutoff = (state or {}).get('cursor', start)
+    newest = cutoff
+    page = 1
+    while True:
+        endpoint = (f"{url}?state=closed&base={cfg['branch']}&sort=updated"
+                    f"&direction=desc&per_page=100&page={page}")
+        batch = json.loads(sp.check_output(api + [endpoint, '--jq',
+            'map({updated_at,merged_at,number,merge_commit_sha})'], text=True, timeout=120))
+        for pr in batch:
+            date = pr['merged_at']
+            if date and date >= start:
+                rows.append(f"{date}\t{pr['number']}\t{pr['merge_commit_sha']}")
+                newest = max(newest, date)
+        if len(batch) < 100 or batch[-1]['updated_at'] < cutoff:
+            break
+        page += 1
+    events = select('\n'.join(rows), cfg['start'])
+    if state is not None:
+        state['cursor'] = newest
+        return list(dict.fromkeys(state['pending'] + events))
+    return events
 
 
 def select(rows, start):
@@ -108,6 +135,11 @@ def loaded(domain, label, plist):
 
 
 def main():
+    with ExitStack() as stack:
+        return execute(stack)
+
+
+def execute(stack):
     os.umask(0o077)
     p = argparse.ArgumentParser()
     p.add_argument('action', choices='preview install configure status run pause resume uninstall retry'.split())
@@ -159,7 +191,7 @@ def main():
             and not root.stat().st_mode & 0o077, 'Missing or unsafe state directory')
     paused = root/'paused'
     if action not in ('status','pause'):
-        lock = (root/'lock').open('a')
+        lock = stack.enter_context((root/'lock').open('a'))
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     args = [sys.executable, '-I', str(runner), 'run', repo]
     job = dict(Label=label, ProgramArguments=args, StartInterval=3600,
@@ -187,8 +219,9 @@ def main():
         active = loaded(domain, label, plist)
         print(json.dumps(dict(config=cfg, loaded=active, **state)))
     elif action == 'run':
-        require(not cfg['paused'], 'Paused')
-        events = discover(cfg)
+        if cfg['paused']:
+            return
+        events = discover(cfg, state)
         if not paused.exists():
             dispatch(root, cfg, state, events)
     elif action == 'pause':
