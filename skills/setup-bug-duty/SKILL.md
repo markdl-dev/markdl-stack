@@ -74,7 +74,12 @@ gates. Setup alone never authorizes spending, production access or publication.
 
 ## 2. Prove the journey locally
 
-Reuse a working project driver. If none exists, use Create Verification Skill
+Find the project's verify-<app> skill and feature maps. For each target record
+which launch, isolation, test authentication, controls, evidence and cleanup
+steps the baseline and explorer can share. Reuse compatible drivers, not
+personal sessions or credentials. Explain any substitute (for example, a
+synthetic API in CI) and what it cannot prove. If maps drift, recommend
+Maintain Verification Skill. If no driver exists, use Create Verification Skill
 when available or build the smallest native browser, device, CLI or API test.
 Use disposable fixtures, deny unintended network access, and verify cleanup on
 failure. Drive the actual interface. For example, create a note, reload and
@@ -125,7 +130,12 @@ Give the controller this procedure:
    expired claims after checking for an existing PR. Never cancel an older
    merge just because a newer one arrived.
 2. Run a time-limited, read-only explorer on every event, even on green.
-   Exercise the changed feature and one related path suggested by the diff. Replay failures in isolation. Compare the previous build and current
+   Give the explorer the approved controls and relevant feature map, not a
+   fixed script to repeat. Exercise the changed feature, then choose a related
+   boundary or sequence outside the baseline based on the diff and observed
+   app state. Record why, the inputs, expected and observed results and proof.
+   A scripted pass alone never counts as exploration. If the extra path cannot
+   run, keep it pending. Replay failures in isolation. Compare the previous build and current
    default branch. Distinguish product bugs from flaky checks, missing services
    and stale fixtures. Bound retries and report unresolved cases to the owner.
 3. For confirmed current bugs, claim the symptom across revisions before
@@ -167,7 +177,7 @@ review before a patch, and no worker on idle. Test an unavailable model.
 Even on partial, declined or blocked setup, show what changed and what stayed
 unchanged. Repeat the usage breakdown above using verified settings, flag
 differences from the proposal and separate measured usage from expectations.
-List checks and gaps per platform, scheduler state, next trigger, and exact
+List reused controls, scripted checks, exploration and gaps separately per platform, scheduler state, next trigger, and exact
 status, pause, configure and uninstall commands where supported.
 
 Report the command, checks run, job location, worker access, first real event

@@ -9,6 +9,7 @@ for the update rules.
 
 ### Changed
 
+- Explorers reuse project verification controls and must try a separate boundary beyond the scripted baseline.
 - Setup Bug Duty now asks for approval of expected AI usage before activation and ends setup with a summary of coverage, worker status and token triggers.
 
 ## 0.11.0 - 2026-12-30
