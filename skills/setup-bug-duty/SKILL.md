@@ -1,12 +1,18 @@
 ---
 name: setup-bug-duty
-description: "Set up or repair a project's post-merge or post-release user journeys and agent follow-up. Invoke /setup-bug-duty or $setup-bug-duty explicitly. Use preview for a read-only plan."
+description: "Set up or repair a project's post-merge or post-release user journeys and agent follow-up. Invoke /setup-bug-duty or $setup-bug-duty explicitly. Use preview for a read-only plan or status to inspect the macOS scheduler."
 disable-model-invocation: true
 ---
 
 # Set up bug duty
 
 Install the checks in the project. The setup skill does not run on every event.
+
+For hourly GitHub merge checks on macOS, follow the [launchd guide](references/launchd.md)
+and run [the scheduler](scripts/duty.py). Route status, configure, run, pause,
+resume, retry and uninstall directly to the matching action, then verify
+state. Do not reinstall on management requests. For a new installation,
+complete the steps below first. Test with `python3 -B scripts/test_duty.py`.
 
 ## 1. Choose the event and the user outcome
 
