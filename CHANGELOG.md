@@ -5,6 +5,13 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.11.1 - 2026-12-30
+
+### Changed
+
+- Explorers use the project's existing controls to try an edge case the scripted tests miss.
+- Before activation, Setup Bug Duty asks you to approve the expected AI usage. After setup, it lists which checks run, which workers are active and when they use tokens.
+
 ## 0.11.0 - 2026-12-30
 
 ### Added

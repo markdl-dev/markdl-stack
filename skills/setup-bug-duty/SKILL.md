@@ -8,6 +8,29 @@ disable-model-invocation: true
 
 Install the checks in the project. The setup skill does not run on every event.
 
+## Disclose AI usage before activation
+
+Before enabling recurring work or dispatching a worker, show the owner the
+usage plan below and wait for explicit approval covering it. Apply this to
+setup, upgrades, configure, resume, run and retry. Reuse approval only within
+its stated scope. If approval is missing, leave the existing job unchanged.
+Never delay status, pause or uninstall. Preview shows the proposal only.
+
+- Separate one-time setup from recurring work. List the scheduler, frequency,
+  event filter, platforms and publication mode. Show pending and held counts
+  and what could start immediately. Mark unavailable counts unknown, not zero.
+- For each stage show trigger, model and effort (or no model), time and retry
+  limits, and any budget cap. Include scheduler wake-ups, scripted checks,
+  exploration on every eligible event even when tests pass, issue reporting,
+  repair only for confirmed bugs when allowed, and review only after a patch.
+  Mark disabled stages and distinguish observation from live dispatch.
+- Explain idle, clean event and confirmed bug scenarios in worker runs,
+  including per-platform launches, catch-up and retries. Claim zero AI tokens
+  only for paths verified to make no model calls. Separate CI costs from AI
+  usage. Never infer token totals or prices from run counts or time limits.
+
+## Route the request
+
 For hourly GitHub merge checks on macOS, follow the [launchd guide](references/launchd.md)
 and run [the scheduler](scripts/duty.py). Route status, configure, run, pause,
 resume, retry and uninstall directly to the matching action, then verify
@@ -51,7 +74,12 @@ gates. Setup alone never authorizes spending, production access or publication.
 
 ## 2. Prove the journey locally
 
-Reuse a working project driver. If none exists, use Create Verification Skill
+Find the project's verify-<app> skill and feature maps. For each target record
+which launch, isolation, test authentication, controls, evidence and cleanup
+steps the baseline and explorer can share. Reuse compatible drivers, not
+personal sessions or credentials. Explain any substitute (for example, a
+synthetic API in CI) and what it cannot prove. If maps drift, recommend
+Maintain Verification Skill. If no driver exists, use Create Verification Skill
 when available or build the smallest native browser, device, CLI or API test.
 Use disposable fixtures, deny unintended network access, and verify cleanup on
 failure. Drive the actual interface. For example, create a note, reload and
@@ -102,7 +130,12 @@ Give the controller this procedure:
    expired claims after checking for an existing PR. Never cancel an older
    merge just because a newer one arrived.
 2. Run a time-limited, read-only explorer on every event, even on green.
-   Exercise the changed feature and one related path suggested by the diff. Replay failures in isolation. Compare the previous build and current
+   Give the explorer the approved controls and relevant feature map, not a
+   fixed script to repeat. Exercise the changed feature, then choose a related
+   boundary or sequence outside the baseline based on the diff and observed
+   app state. Record why, the inputs, expected and observed results and proof.
+   A scripted pass alone never counts as exploration. If the extra path cannot
+   run, keep it pending. Replay failures in isolation. Compare the previous build and current
    default branch. Distinguish product bugs from flaky checks, missing services
    and stale fixtures. Bound retries and report unresolved cases to the owner.
 3. For confirmed current bugs, claim the symptom across revisions before
@@ -138,6 +171,14 @@ Simulate all modes, including an interrupted write and failed repair. Check
 that issue-only launches no fixer, PR-only writes no issue, and both reuses
 one open issue with the right closing reference. Verify worker receipts: no repair on green without a confirmed defect, no
 review before a patch, and no worker on idle. Test an unavailable model.
+
+## 5. End every setup with a summary
+
+Even on partial, declined or blocked setup, show what changed and what stayed
+unchanged. Repeat the usage breakdown above using verified settings, flag
+differences from the proposal and separate measured usage from expectations.
+List reused controls, scripted checks, exploration and gaps separately per platform, scheduler state, next trigger, and exact
+status, pause, configure and uninstall commands where supported.
 
 Report the command, checks run, job location, worker access, first real event
 receipt, pause and catch-up procedure. Distinguish prepared files, enabled
