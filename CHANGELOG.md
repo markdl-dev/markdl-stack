@@ -5,6 +5,12 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.11.1 - 2026-12-30
+
+### Changed
+
+- Setup Bug Duty now asks for approval of expected AI usage before activation and ends setup with a summary of coverage, worker status and token triggers.
+
 ## 0.11.0 - 2026-12-30
 
 ### Added

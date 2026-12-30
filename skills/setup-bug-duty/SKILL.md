@@ -8,6 +8,29 @@ disable-model-invocation: true
 
 Install the checks in the project. The setup skill does not run on every event.
 
+## Disclose AI usage before activation
+
+Before enabling recurring work or dispatching a worker, show the owner the
+usage plan below and wait for explicit approval covering it. Apply this to
+setup, upgrades, configure, resume, run and retry. Reuse approval only within
+its stated scope. If approval is missing, leave the existing job unchanged.
+Never delay status, pause or uninstall. Preview shows the proposal only.
+
+- Separate one-time setup from recurring work. List the scheduler, frequency,
+  event filter, platforms and publication mode. Show pending and held counts
+  and what could start immediately. Mark unavailable counts unknown, not zero.
+- For each stage show trigger, model and effort (or no model), time and retry
+  limits, and any budget cap. Include scheduler wake-ups, scripted checks,
+  exploration on every eligible event even when tests pass, issue reporting,
+  repair only for confirmed bugs when allowed, and review only after a patch.
+  Mark disabled stages and distinguish observation from live dispatch.
+- Explain idle, clean event and confirmed bug scenarios in worker runs,
+  including per-platform launches, catch-up and retries. Claim zero AI tokens
+  only for paths verified to make no model calls. Separate CI costs from AI
+  usage. Never infer token totals or prices from run counts or time limits.
+
+## Route the request
+
 For hourly GitHub merge checks on macOS, follow the [launchd guide](references/launchd.md)
 and run [the scheduler](scripts/duty.py). Route status, configure, run, pause,
 resume, retry and uninstall directly to the matching action, then verify
@@ -138,6 +161,14 @@ Simulate all modes, including an interrupted write and failed repair. Check
 that issue-only launches no fixer, PR-only writes no issue, and both reuses
 one open issue with the right closing reference. Verify worker receipts: no repair on green without a confirmed defect, no
 review before a patch, and no worker on idle. Test an unavailable model.
+
+## 5. End every setup with a summary
+
+Even on partial, declined or blocked setup, show what changed and what stayed
+unchanged. Repeat the usage breakdown above using verified settings, flag
+differences from the proposal and separate measured usage from expectations.
+List checks and gaps per platform, scheduler state, next trigger, and exact
+status, pause, configure and uninstall commands where supported.
 
 Report the command, checks run, job location, worker access, first real event
 receipt, pause and catch-up procedure. Distinguish prepared files, enabled
