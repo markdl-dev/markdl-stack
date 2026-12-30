@@ -9,6 +9,7 @@ for the update rules.
 
 ### Added
 
+- Setup Bug Duty checks every shipped platform and recommends rerunning setup when existing coverage misses a client.
 - Setup Bug Duty now installs and manages hourly macOS merge checks. Checks scan recently updated PRs and exit quietly when paused. Observation runs without a model; a pinned project controller can handle pending work.
 
 ## 0.10.0 - 2026-12-30

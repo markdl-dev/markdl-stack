@@ -31,7 +31,20 @@ Update one matching job rather than adding a second worker.
   Verify its build ID against the released artifact. A branch tip or tag alone
   does not identify the running build.
 
-Write down one critical user action, the visible result and one boundary case.
+Inventory every shipped surface before choosing tests, including on preview
+and repeat setup. Cross-check workspace manifests, build targets, release jobs
+and verification maps. Distinguish Android and iOS from responsive web, and
+extensions from the pages they open. Include desktop, CLI and API when present.
+For each, report the current check, recommended driver, prerequisites and gaps.
+Prefer existing drivers; propose an isolated emulator or simulator for native
+apps and a disposable browser profile for extensions. Label logic tests separately.
+
+Compare this inventory with the installed plan. If a platform was missed,
+recommend rerunning `/setup-bug-duty` for that project, show the coverage diff,
+and preserve pause state, settings and receipts. Require approval for new access.
+Never count old web receipts as device evidence.
+
+For each platform, write down one critical user action, the visible result and one boundary case.
 Record the event, target, worker identity, time limit and stop switch in the
 project runbook. Leave missing permissions or budget as explicit activation
 gates. Setup alone never authorizes spending, production access or publication.
@@ -109,6 +122,12 @@ Give the controller this procedure:
    event. Keep blocked work visible without starving later events.
 
 ## 4. Verify activation separately
+
+Test discovery against a web-only plan in a web, Android and extension repo:
+preview must recommend both missing journeys without writing. Route changes to
+affected surfaces; shared changes include all consumers, unknown impact includes
+all surfaces. Require per-target evidence before marking an event clean. Keep
+blocked targets pending with the reason and next step.
 
 Replay a matching event twice and a nonmatching event once: expect one
 investigation and no duplicate. Test two rapid events, worker interruption,
