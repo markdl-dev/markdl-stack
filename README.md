@@ -98,7 +98,7 @@ I'm still evaluating these tools in my projects.
 
 | Name | Trigger / usage | Description | Type | Author / source |
 | --- | --- | --- | --- | --- |
-| [Setup Bug Duty](skills/setup-bug-duty/SKILL.md) | `/setup-bug-duty` | Set up user journeys after merges or releases and track confirmed bugs with issues, draft fixes or both. Choose stage models and manage incremental hourly macOS merge checks with launchd. Live dispatch requires a trusted controller. Use `preview` to find missing platforms. Rerun setup to update existing coverage. Reuse verification controls for exploration beyond scripted checks. Review expected AI usage before activation and see what actually ran afterward. | Skill | Mark DL |
+| [Setup Bug Duty](skills/setup-bug-duty/SKILL.md) | `/setup-bug-duty` | Check your app after merges or releases. Use `preview` to spot missing platforms and review AI usage before you turn it on. Choose issues, draft fixes or both. Automated follow-up requires a trusted controller. | Skill | Mark DL |
 | [UI](skills/ui/SKILL.md) | `/ui` | When building or refining UI, follow existing product styles and constraints, then inspect the rendered layout and interaction states. | Adapted skill | [tw93, Waza](https://github.com/tw93/Waza); adapted by Mark DL |
 
 ## Install what you need

@@ -9,8 +9,8 @@ for the update rules.
 
 ### Changed
 
-- Explorers reuse project verification controls and must try a separate boundary beyond the scripted baseline.
-- Setup Bug Duty now asks for approval of expected AI usage before activation and ends setup with a summary of coverage, worker status and token triggers.
+- Explorers use the project's existing controls to try an edge case the scripted tests miss.
+- Before activation, Setup Bug Duty asks you to approve the expected AI usage. After setup, it lists which checks run, which workers are active and when they use tokens.
 
 ## 0.11.0 - 2026-12-30
 
