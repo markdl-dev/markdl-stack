@@ -10,7 +10,7 @@
       when: Will it work? Test the riskiest assumption first.
   experiments:
     - skill: prototype
-      when: Try a small, disposable version of the interaction.
+      when: Build a throwaway version of one interaction to see how it feels before committing to a design.
     - skill: craft-anything
       when: Study a reference app or website.
     - skill: reverse-engineer-anything
