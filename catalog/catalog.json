@@ -10,7 +10,7 @@
       "commit": "686c9536f7d2542b2a5a82359f59d83c860efc17"
     }
   ],
-  "version": "0.12.0",
+  "version": "0.12.1",
   "skills": [
     {
       "slug": "think",
@@ -591,7 +591,7 @@
       "experiments": [
         {
           "skill": "prototype",
-          "when": "Try a small, disposable version of the interaction."
+          "when": "Build a throwaway version of one interaction to see how it feels before committing to a design."
         },
         {
           "skill": "craft-anything",

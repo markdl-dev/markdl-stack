@@ -6,7 +6,7 @@ I'm Mark DL. This is my working spellbook: skills I use in projects and a few
 I'm still trying. Install shared skills directly in compatible agents;
 harness-specific tools have separate packages.
 
-Collection version: [0.12.0](VERSION) · [Changelog](CHANGELOG.md).
+Collection version: [0.12.1](VERSION) · [Changelog](CHANGELOG.md).
 Plugins keep their own manifest versions.
 
 <img src="assets/catalog.svg" alt="Mark DL casting with a keyboard beside five catalog groups: working on a feature, review and verification, fixing a bug, use as needed, and trying out." width="960" />
@@ -154,7 +154,7 @@ These are examples. Pick the parts you need.
 
 **Optional fast proof of concept**
 
-- [Prototype](https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md) — Try a small, disposable version of the interaction.
+- [Prototype](https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md) — Build a throwaway version of one interaction to see how it feels before committing to a design.
 - [Craft Anything](https://github.com/storytold/craft-anything/blob/main/crates/setup/src/skill.md) (still evaluating) — Study a reference app or website.
 - [REA: Reverse Engineer Anything](https://github.com/morluto/rea/blob/main/.agents/skills/reverse-engineer-anything/SKILL.md) (still evaluating) — Investigate how shipped software works.
 

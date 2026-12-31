@@ -5,6 +5,12 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.12.1 - 2026-12-31
+
+### Changed
+
+- Clarify when to use Prototype in the Plan a feature combo.
+
 ## 0.12.0 - 2026-12-31
 
 ### Added
