@@ -1,9 +1,7 @@
 # markdl-stack
 
-I'm Mark DL. I curate markdl-stack on GitHub for my work with coding agents.
+I curate markdl-stack on GitHub for my work with coding agents.
 Some skills are my own, some are adaptations, and others link to tools from other developers.
-You’ll find credits and sources alongside setup guides and workflow examples.
-**Still evaluating** means I’m trying a tool in my own projects.
 
 Collection version: [0.12.2](VERSION) · [Changelog](CHANGELOG.md).
 Plugins keep their own manifest versions.
