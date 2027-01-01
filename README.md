@@ -9,8 +9,8 @@ Collection version: [0.12.2](VERSION) · [Changelog](CHANGELOG.md).
 Plugins keep their own manifest versions.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/catalog-dark.png">
-  <img src="assets/catalog.png" alt="Mark DL casting with a keyboard beside five catalog groups: working on a feature, review and verification, fixing a bug, use as needed, and trying out." width="960" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/markdl-dev/markdl-stack@b13629a201951528333e45ad930b6ee46a6b5c2c/assets/catalog-dark.png">
+  <img src="https://cdn.jsdelivr.net/gh/markdl-dev/markdl-stack@b13629a201951528333e45ad930b6ee46a6b5c2c/assets/catalog.png" alt="Mark DL casting with a keyboard beside five catalog groups: working on a feature, review and verification, fixing a bug, use as needed, and trying out." width="960" />
 </picture>
 
 [Working on a feature](#working-on-a-feature) · [Review and verification](#review-and-verification) ·

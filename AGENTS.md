@@ -55,6 +55,8 @@ without duplicating rows. Craft Anything links upstream and
 requires its CLI/MCP setup.
 REA also links upstream; document its CLI/MCP setup and Ghidra or another native
 engine for binary decompilation. Static JavaScript analysis needs no native engine.
+Pin both README image URLs to the commit containing the approved PNGs on jsDelivr.
+Update both pins when the artwork changes.
 The approved mage graphic uses `assets/catalog.png` and `assets/catalog-dark.png`, below the introduction
 and above navigation. Preserve its five catalog groups and light/dark support.
 Keep comparison prototypes and private artwork provenance out of the public tree.
