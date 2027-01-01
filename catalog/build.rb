@@ -78,7 +78,7 @@ sections.each do |heading, rows|
       abort "Duplicate or reserved skill #{id}" if skills.key?(id) || %w[app-checks review-loop].include?(id)
       skills[id] = entry
     end
-    cells = ["[#{title}](#{path})", usage, (evaluating ? '*Still evaluating.* ' : '') + row['description'], row['type'], row['credit']]
+    cells = ["[#{title}](#{path})", usage, row['description'], row['type'], row['credit']]
     abort "Invalid table cell #{id}" if cells.any? { |cell| cell.match?(/[|\n]/) }
     "| #{cells.join(' | ')} |"
   end.join("\n")
@@ -105,8 +105,7 @@ combos = recipes.map do |row|
     end
     lines = choices[key].map do |choice|
       entry = skills.fetch(choice[:skill])
-      status = entry[:evaluating] ? ' (still evaluating)' : ''
-      "- [#{entry[:name]}](#{entry[:path] || 'docs/tools/review-loop.md'})#{status} — #{choice[:when]}"
+      "- [#{entry[:name]}](#{entry[:path] || 'docs/tools/review-loop.md'}) — #{choice[:when]}"
     end
     opening << "**#{label}**\n\n#{lines.join("\n")}"
   end

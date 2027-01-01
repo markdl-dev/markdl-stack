@@ -49,7 +49,7 @@ tools to upstream instructions or a guide under docs/tools/. Record external
 references in THIRD_PARTY.md without implying their source is bundled.
 List Think, Figure It Out, Grill Me, Chunk Plan for Spec Kit, Start Spec
 Feature, and Continue Spec Development in the feature workflow. Keep UI in
-Use as needed. Show Craft Anything and REA as still evaluating in Fast
+Use as needed. List Craft Anything and REA without status labels in Fast
 prototypes and POCs above the workflow. Link to that table from Trying out
 without duplicating rows. Craft Anything links upstream and
 requires its CLI/MCP setup.
