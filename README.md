@@ -1,15 +1,17 @@
 # markdl-stack
 
-Skills and workflows I use to build software with coding agents.
+I'm Mark DL. I curate markdl-stack on GitHub for my work with coding agents.
+Some skills are my own, some are adaptations, and others link to tools from other developers.
+You’ll find credits and sources alongside setup guides and workflow examples.
+**Still evaluating** means I’m trying a tool in my own projects.
 
-I'm Mark DL. This is my working spellbook: skills I use in projects and a few
-I'm still trying. Install shared skills directly in compatible agents;
-harness-specific tools have separate packages.
-
-Collection version: [0.12.1](VERSION) · [Changelog](CHANGELOG.md).
+Collection version: [0.12.2](VERSION) · [Changelog](CHANGELOG.md).
 Plugins keep their own manifest versions.
 
-<img src="assets/catalog.svg" alt="Mark DL casting with a keyboard beside five catalog groups: working on a feature, review and verification, fixing a bug, use as needed, and trying out." width="960" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/catalog-dark.png">
+  <img src="assets/catalog.png" alt="Mark DL casting with a keyboard beside five catalog groups: working on a feature, review and verification, fixing a bug, use as needed, and trying out." width="960" />
+</picture>
 
 [Working on a feature](#working-on-a-feature) · [Review and verification](#review-and-verification) ·
 [Fixing a bug](#fixing-a-bug) · [Use as needed](#use-as-needed) · [Trying out](#trying-out) ·

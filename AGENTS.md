@@ -55,7 +55,7 @@ without duplicating rows. Craft Anything links upstream and
 requires its CLI/MCP setup.
 REA also links upstream; document its CLI/MCP setup and Ghidra or another native
 engine for binary decompilation. Static JavaScript analysis needs no native engine.
-The approved mage graphic lives at `assets/catalog.svg`, below the introduction
+The approved mage graphic uses `assets/catalog.png` and `assets/catalog-dark.png`, below the introduction
 and above navigation. Preserve its five catalog groups and light/dark support.
 Keep comparison prototypes and private artwork provenance out of the public tree.
 Describe these as tools to choose from, not mandatory numbered steps. Mention
