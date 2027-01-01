@@ -1,15 +1,15 @@
 # markdl-stack
 
-Skills and workflows I use to build software with coding agents.
+I curate markdl-stack on GitHub for my work with coding agents.
+Some skills are my own, some are adaptations, and others link to tools from other developers.
 
-I'm Mark DL. This is my working spellbook: skills I use in projects and a few
-I'm still trying. Install shared skills directly in compatible agents;
-harness-specific tools have separate packages.
-
-Collection version: [0.12.1](VERSION) · [Changelog](CHANGELOG.md).
+Collection version: [0.12.2](VERSION) · [Changelog](CHANGELOG.md).
 Plugins keep their own manifest versions.
 
-<img src="assets/catalog.svg" alt="Mark DL casting with a keyboard beside five catalog groups: working on a feature, review and verification, fixing a bug, use as needed, and trying out." width="960" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/markdl-dev/markdl-stack@b13629a201951528333e45ad930b6ee46a6b5c2c/assets/catalog-dark.png">
+  <img src="https://cdn.jsdelivr.net/gh/markdl-dev/markdl-stack@b13629a201951528333e45ad930b6ee46a6b5c2c/assets/catalog.png" alt="Mark DL casting with a keyboard beside five catalog groups: working on a feature, review and verification, fixing a bug, use as needed, and trying out." width="960" />
+</picture>
 
 [Working on a feature](#working-on-a-feature) · [Review and verification](#review-and-verification) ·
 [Fixing a bug](#fixing-a-bug) · [Use as needed](#use-as-needed) · [Trying out](#trying-out) ·
@@ -31,14 +31,14 @@ for standalone skills. Plugin and external commands follow their own guides.
 
 #### Fast prototypes and POCs
 
-I use Think to choose an approach and Figure It Out to test the riskiest assumptions. I'm still evaluating Craft Anything and REA.
+I use Think to choose an approach and Figure It Out to test the riskiest assumptions.
 
 | Name | Trigger / usage | Description | Type | Author / source |
 | --- | --- | --- | --- | --- |
 | [Think](https://github.com/tw93/Waza/blob/main/skills/think/SKILL.md) | `/think` | Compare approaches and choose one before you start building. | External skill | [tw93, Waza](https://github.com/tw93/Waza) |
 | [Figure It Out](skills/figure-it-out/SKILL.md) | `/figure-it-out` | Test risky assumptions early, then build and verify a complex change in small steps. | Adapted skill | [Lauren Tan (poteto), pstack](https://github.com/cursor/plugins/tree/main/pstack); adapted by Mark DL |
-| [Craft Anything](https://github.com/storytold/craft-anything/blob/main/crates/setup/src/skill.md) | `/craft-anything` | *Still evaluating.* Inspect a reference app or website before building a proof of concept. Requires Craft Anything's [CLI/MCP setup](docs/tools/craft-anything.md). | External skill / tool | [storytold](https://github.com/storytold/craft-anything) |
-| [REA: Reverse Engineer Anything](https://github.com/morluto/rea/blob/main/.agents/skills/reverse-engineer-anything/SKILL.md) | `/reverse-engineer-anything` | *Still evaluating.* Study shipped software before building a prototype. Requires REA and, for binary decompilation, [Ghidra](https://github.com/NationalSecurityAgency/ghidra) or another native engine. [Setup](docs/tools/rea.md). | External skill / tool | [morluto](https://github.com/morluto/rea) |
+| [Craft Anything](https://github.com/storytold/craft-anything/blob/main/crates/setup/src/skill.md) | `/craft-anything` | Inspect a reference app or website before building a proof of concept. Requires Craft Anything's [CLI/MCP setup](docs/tools/craft-anything.md). | External skill / tool | [storytold](https://github.com/storytold/craft-anything) |
+| [REA: Reverse Engineer Anything](https://github.com/morluto/rea/blob/main/.agents/skills/reverse-engineer-anything/SKILL.md) | `/reverse-engineer-anything` | Study shipped software before building a prototype. Requires REA and, for binary decompilation, [Ghidra](https://github.com/NationalSecurityAgency/ghidra) or another native engine. [Setup](docs/tools/rea.md). | External skill / tool | [morluto](https://github.com/morluto/rea) |
 
 #### Feature workflow
 
@@ -95,11 +95,11 @@ For help choosing a standards skill, see [Engineering standards](#engineering-st
 
 ### Trying out
 
-I'm evaluating Setup Bug Duty alongside [Craft Anything and REA](#fast-prototypes-and-pocs).
+For Craft Anything and REA, see [Fast prototypes and POCs](#fast-prototypes-and-pocs).
 
 | Name | Trigger / usage | Description | Type | Author / source |
 | --- | --- | --- | --- | --- |
-| [Setup Bug Duty](skills/setup-bug-duty/SKILL.md) | `/setup-bug-duty` | *Still evaluating.* Check your app after merges or releases. Use `preview` to spot missing platforms and review AI usage before you turn it on. Choose issues, draft fixes or both. Automated follow-up requires a trusted controller. | Skill | Mark DL |
+| [Setup Bug Duty](skills/setup-bug-duty/SKILL.md) | `/setup-bug-duty` | Check your app after merges or releases. Use `preview` to spot missing platforms and review AI usage before you turn it on. Choose issues, draft fixes or both. Automated follow-up requires a trusted controller. | Skill | Mark DL |
 
 ## Install what you need
 
@@ -155,8 +155,8 @@ These are examples. Pick the parts you need.
 **Optional fast proof of concept**
 
 - [Prototype](https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/SKILL.md) — Build a throwaway version of one interaction to see how it feels before committing to a design.
-- [Craft Anything](https://github.com/storytold/craft-anything/blob/main/crates/setup/src/skill.md) (still evaluating) — Study a reference app or website.
-- [REA: Reverse Engineer Anything](https://github.com/morluto/rea/blob/main/.agents/skills/reverse-engineer-anything/SKILL.md) (still evaluating) — Investigate how shipped software works.
+- [Craft Anything](https://github.com/storytold/craft-anything/blob/main/crates/setup/src/skill.md) — Study a reference app or website.
+- [REA: Reverse Engineer Anything](https://github.com/morluto/rea/blob/main/.agents/skills/reverse-engineer-anything/SKILL.md) — Investigate how shipped software works.
 
 **When ready to build**
 

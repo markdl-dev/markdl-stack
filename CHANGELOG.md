@@ -5,6 +5,14 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.12.2 - 2027-01-02
+
+### Changed
+
+- Explain how Mark curates original, adapted, and external skills and refresh
+  the README artwork for light and dark themes. Remove evaluation labels
+  from the tables and workflow examples.
+
 ## 0.12.1 - 2026-12-31
 
 ### Changed
