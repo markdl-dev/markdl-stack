@@ -5,6 +5,15 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.12.4 - 2027-01-02
+
+### Changed
+
+- Explain how to refresh npx-installed skills for one agent or an explicit
+  batch-update scope, preserve local edits, and handle tracking and pinned refs.
+- Document that skills CLI 1.7.4's check command also installs updates and that
+  batch updates can mix different agent packages with the same skill name.
+
 ## 0.12.3 - 2027-01-02
 
 ### Fixed

@@ -3,7 +3,7 @@
 I curate markdl-stack on GitHub for my work with coding agents.
 Some skills are my own, some are adaptations, and others link to tools from other developers.
 
-Collection version: [0.12.3](VERSION) · [Changelog](CHANGELOG.md).
+Collection version: [0.12.4](VERSION) · [Changelog](CHANGELOG.md).
 Plugins keep their own manifest versions.
 
 <picture>
@@ -117,6 +117,9 @@ The [installation procedure](docs/adopting-skills.md#install-from-the-catalog)
 covers source selection, agent-specific packages, existing installations, and
 verification. Built-in skills need no download. Tools that need a separate
 runtime, account, or project setup are reported with their upstream setup guide.
+
+Already installed? Follow [Updating npx installations](docs/adopting-skills.md#update-skills-installed-with-npx)
+for per-agent refreshes, batch-update scope, and preserving local edits.
 
 ## Use this catalog with an agent
 
