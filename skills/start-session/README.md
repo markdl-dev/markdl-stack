@@ -6,7 +6,7 @@ checkout. Run each session in its ticket's worktree. Maintained by Mark DL.
 
 ## Install and use
 
-Follow [Adopt a skill](../../docs/adopting-skills.md#install-an-included-skill)
+Follow [Adopt a skill](https://github.com/markdl-dev/markdl-stack/blob/main/docs/adopting-skills.md#install-an-included-skill)
 with `start-session` as the skill name. Keep this entire folder together.
 
 Use `/start-session` in Claude Code or `$start-session` in Codex. Add a ticket

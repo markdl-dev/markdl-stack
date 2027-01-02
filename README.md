@@ -3,7 +3,7 @@
 I curate markdl-stack on GitHub for my work with coding agents.
 Some skills are my own, some are adaptations, and others link to tools from other developers.
 
-Collection version: [0.12.2](VERSION) · [Changelog](CHANGELOG.md).
+Collection version: [0.12.3](VERSION) · [Changelog](CHANGELOG.md).
 Plugins keep their own manifest versions.
 
 <picture>

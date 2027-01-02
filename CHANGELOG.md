@@ -5,6 +5,13 @@ Changes to this collection are recorded here. The collection version lives in
 manifest versions. See [versioning](CONTRIBUTING.md#versioning-and-changelog)
 for the update rules.
 
+## 0.12.3 - 2027-01-02
+
+### Fixed
+
+- Keep Start Session's setup guide link usable after installing the skill
+  outside the repository.
+
 ## 0.12.2 - 2027-01-02
 
 ### Changed
