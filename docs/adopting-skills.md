@@ -172,9 +172,89 @@ Then perform its documented proof on a disposable or approved test environment.
 For verification skills, a healthy process alone is insufficient: drive a
 real user path, capture the result, clean up, and confirm the evidence remains.
 
-Symlinked skills use changes from this checkout immediately. Review updates and
-their provenance before using them in a running task. Copied installations need
-an explicit refresh that preserves local changes.
+### Update skills installed with npx
+
+The website's install commands use `skills@1.7.4`, which requires Node.js
+22.20.0 or later and Git. A single-agent install copies the complete skill
+directory into that agent's skills directory. It is a snapshot, so a change in
+the source repository does not update the installed files automatically.
+
+To update one skill for one agent, back up local edits and rerun its original
+install command with the same source, skill selection, agent and scope. For
+example, update a global Start Session installation for Codex with:
+
+```sh
+npx skills@1.7.4 add markdl-dev/markdl-stack --skill start-session -a codex -g
+```
+
+Use `-a claude-code` for the Claude Code copy. For a project installation,
+omit `-g` and run from that project's root. Repeat separately for each agent.
+Review Loop needs its agent-specific source and the Claude companion from the
+[setup guide](tools/review-loop.md); do not replace those with a repository-wide
+skill-name search. External skills keep the source selected in their own guide.
+
+Reinstalling replaces the selected skill directory, including locally added
+files; it does not merge edits. Review the upstream changes and save custom
+instructions elsewhere before proceeding. Start a fresh agent session afterwards
+and check the installed entry point and its references.
+
+To inspect installed names and sources without updating them, use:
+
+```sh
+npx skills@1.7.4 list -g
+npx skills@1.7.4 list
+```
+
+The first lists global installations; the second lists the current project's
+installations. These commands list the installed state, not available updates.
+In **version 1.7.4**, `check` is an alias of `update` and can replace files.
+Do not use `npx skills@1.7.4 check` as a read-only preview, despite the CLI's
+bundled documentation describing it that way.
+
+For an intentional batch update of tracked installations, choose the scope
+explicitly. These commands can replace installed files without a per-skill
+confirmation:
+
+```sh
+# Update every tracked global skill.
+npx skills@1.7.4 update -g
+
+# Update every tracked skill in this project, from its root.
+npx skills@1.7.4 update -p
+
+# Limit the selection by name and scope.
+npx skills@1.7.4 update start-session -g
+npx skills@1.7.4 update start-session -p
+```
+
+Without names, `update` offers a scope prompt in an interactive terminal; in
+non-interactive use it chooses project scope when project tracking exists,
+otherwise global. A named update without `-g` or `-p` considers both scopes.
+An installation pinned to a Git tag or commit keeps that recorded ref;
+rerun `add` with the desired source ref to change it. The CLI version pin
+`skills@1.7.4` selects the installer, not the skill's source revision.
+
+Batch updates use recorded sources and hashes: by default, global tracking is
+in `~/.agents/.skill-lock.json` (or the configured XDG state directory), and
+project tracking is in `skills-lock.json`. Keep the tracking file with its
+installation. Manual copies and symlinks are not automatically enrolled;
+missing or older tracking data may require rerunning the original install
+command. An "up to date" result compares upstream with the recorded version;
+it does not prove local files are unmodified or the workflow works.
+
+`update` has no `-a` agent selector in this version. It redetects target agents,
+and the tracking file stores only one source per skill name. When Claude and
+Codex need different packages with the same name, such as Review Loop, a batch
+update can replace one with the other's implementation. Use the separate
+per-agent install commands for those packages.
+
+### Checkout symlinks and manual copies
+
+For a skill linked to a checkout using the commands above, update and review
+that checkout. Symlinked skills use its changes immediately. Review provenance
+before using an update in a running task. Manually copied installations need
+an explicit refresh that preserves local changes; the npx tracking-based
+updater does not manage them automatically.
 
 To uninstall, inspect the destination with `readlink` and confirm `test -L`
 succeeds before removing just that symlink. Keep the canonical source and any

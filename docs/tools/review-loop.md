@@ -135,6 +135,29 @@ The tested v2 workflow is now the main `review-loop`; the earlier pass-limited
 implementation remains in Git history. Install the canonical paths above when
 upgrading. Keep a backup of an older editable installation before replacing it.
 
+For personal skills installed with npx, rerun the command for the agent whose
+copy you want to update:
+
+```sh
+# Codex personal skill.
+npx skills@1.7.4 add https://github.com/markdl-dev/markdl-stack/tree/main/skills/codex/review-loop --skill review-loop -a codex -g
+
+# Claude Code personal skills, including the required companion.
+npx skills@1.7.4 add https://github.com/markdl-dev/markdl-stack/tree/main/plugins/claude/review-loop/skills --skill review-loop resolve-review -a claude-code -g
+```
+
+Keep `-g` for a global installation, or omit it and run from the project root
+for a project installation. Back up local edits first: these commands replace
+the installed files. Repeat separately if you use both agents, then start a
+fresh session. This updates personal skills; a Claude marketplace plugin keeps
+its own [plugin installation procedure](../../plugins/claude/review-loop/README.md#plugin-install).
+
+Avoid `skills@1.7.4 update` for these two implementations: its tracking file
+keeps one source per skill name and it cannot select an agent, so an update can
+replace one agent's package with the other's. In this version, `check` runs the
+same updater. See [Updating npx installations](../adopting-skills.md#update-skills-installed-with-npx)
+for tested scope, tracking and local-edit behavior.
+
 The state directory remains `.review-loop-v2/` for continuity. Do not rename
 it or merge it with old v1 `.review-loop/` history. Claude and Codex use
 different runner interfaces, so keep an active cycle in its original harness.
